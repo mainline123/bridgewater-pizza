@@ -1,1 +1,413 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bridgewater Pizza Staff</title><style>body{background:#181818;color:white;font:16px system-ui;margin:24px}header{border-bottom:4px solid #c71920;padding:12px}button,input,select{font:inherit;padding:10px;border-radius:6px}button{background:#c71920;color:white;border:0;cursor:pointer}article{background:#fff;color:#111;padding:20px;border-radius:12px;margin:12px 0}#orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}</style><header><h1>Bridgewater Pizza | Orders</h1><p>Restaurant dashboard</p></header><p id="status">Preview only — backend not connected.</p><form id="login"><label>Email <input type="email" name="email" required></label> <label>Password <input type="password" name="password" required></label> <button>Staff sign in</button></form><button id="refresh" hidden>Refresh orders</button> <button id="logout" hidden>Sign out</button><div id="orders"></div><script>const API='';let token='';const $=id=>document.getElementById(id);async function request(path,options={}){let r=await fetch(API+path,{...options,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token}});if(!r.ok)throw Error('Request failed');return r.json()}$('login').onsubmit=async e=>{e.preventDefault();if(!API)return $('status').textContent='Preview only. Staff authentication requires a backend.';try{let d=await request('/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});token=d.token;e.target.reset();e.target.hidden=true;$('refresh').hidden=$('logout').hidden=false;load()}catch{$('status').textContent='Sign in failed'}};async function load(){if(!token)return;try{let orders=await request('/orders');$('orders').replaceChildren();for(let o of orders){let a=document.createElement('article');let h=document.createElement('h2');h.textContent='Order '+o.id;let p=document.createElement('pre');p.style.whiteSpace='pre-wrap';p.textContent=[o.customer.name,o.customer.phone,o.customer.fulfillment,o.customer.address,o.customer.notes,'Payment: '+o.paymentStatus,...o.items.map(i=>`${i.qty} × ${i.name} (${i.size}) ${i.choices.join(', ')} ${i.notes}`),'Total: $'+(o.total/100).toFixed(2)].filter(Boolean).join('\n');let s=document.createElement('select');for(let v of ['New','Accepted','Preparing','Ready','Completed','Cancelled'])s.add(new Option(v,v));s.value=o.status;s.onchange=async()=>{try{await request('/orders/'+encodeURIComponent(o.id),{method:'PATCH',body:JSON.stringify({status:s.value})});load()}catch{$('status').textContent='Update failed';load()}};a.append(h,p,s);$('orders').append(a)}$('status').textContent=orders.length+' orders'}catch{$('status').textContent='Unable to retrieve orders'}}$('refresh').onclick=load;$('logout').onclick=()=>{token='';$('orders').replaceChildren();$('login').hidden=false;$('refresh').hidden=$('logout').hidden=true;$('status').textContent='Signed out'};setInterval(load,15000);</script></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridgewater Pizza | Order Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #151515;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    padding: 20px;
+    background: #080808;
+    border-bottom: 4px solid #d71920;
+}
+
+header img {
+    width: 110px;
+    border-radius: 12px;
+}
+
+h1 { margin: 0; }
+h2 { margin-top: 0; }
+
+.subtitle { color: #bbb; }
+
+.demo {
+    background: #333;
+    padding: 12px;
+    text-align: center;
+    color: #fff;
+}
+
+main { padding: 24px; }
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat {
+    background: #252525;
+    border-radius: 12px;
+    border-top: 4px solid #d71920;
+    padding: 20px;
+    text-align: center;
+}
+
+.stat strong {
+    display: block;
+    font-size: 38px;
+    margin-bottom: 8px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+button, .link {
+    border: none;
+    border-radius: 7px;
+    background: #d71920;
+    color: white;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover, .link:hover {
+    background: #a90e15;
+}
+
+.secondary { background: #444; }
+
+.orders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+    gap: 20px;
+}
+
+.order {
+    background: #fff;
+    color: #171717;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.order-header {
+    background: #292929;
+    color: white;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.order-body { padding: 20px; }
+
+.status {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.New { background: #d71920; color: white; }
+.Accepted { background: #555; color: white; }
+.Preparing { background: #f4b400; color: black; }
+.Ready { background: #16803c; color: white; }
+.Completed { background: #ddd; color: black; }
+
+.item {
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.total {
+    font-size: 24px;
+    font-weight: bold;
+    color: #d71920;
+}
+
+.paid {
+    color: #16803c;
+    font-weight: bold;
+}
+
+.unpaid {
+    color: #b91c1c;
+    font-weight: bold;
+}
+
+.order button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <img src="logo.jpg" alt="Bridgewater Pizza">
+    <div>
+        <h1>Bridgewater Pizza</h1>
+        <p class="subtitle">Restaurant Order Management</p>
+    </div>
+</header>
+
+<div class="demo">
+    DEMONSTRATION MODE — Sample orders only.
+    No live orders or payments.
+</div>
+
+<main>
+
+<div class="stats">
+    <div class="stat">
+        <strong id="newCount">0</strong>
+        New Orders
+    </div>
+    <div class="stat">
+        <strong id="preparingCount">0</strong>
+        Preparing
+    </div>
+    <div class="stat">
+        <strong id="readyCount">0</strong>
+        Ready
+    </div>
+    <div class="stat">
+        <strong id="completedCount">0</strong>
+        Completed
+    </div>
+</div>
+
+<div class="toolbar">
+    <button onclick="addDemoOrder()">+ New Demo Order</button>
+    <button class="secondary" onclick="resetDemo()">Reset Demo</button>
+    <a class="link secondary" href="index.html">Customer Menu</a>
+</div>
+
+<h2>Restaurant Orders</h2>
+
+<div class="orders" id="orders"></div>
+
+</main>
+
+<footer>
+    Powered by Halifax Virtual Media Masters & Events Ltd.
+</footer>
+
+<script>
+
+const stages = [
+    "New",
+    "Accepted",
+    "Preparing",
+    "Ready",
+    "Completed"
+];
+
+let orders = [];
+let nextId = 1001;
+
+function money(cents) {
+    return "$" + (cents / 100).toFixed(2);
+}
+
+function addDemoOrder() {
+
+    const samples = [
+        {
+            customer: "Demo Customer A",
+            type: "Pickup",
+            payment: "Pay at Pickup",
+            paid: false,
+            items: [
+                ["1 × Large Pepperoni Pizza — Special #6", 1899],
+                ["1 × Medium Garlic Fingers", 1599],
+                ["1 × 2 Litre Pop", 499]
+            ]
+        },
+        {
+            customer: "Demo Customer B",
+            type: "Pickup",
+            payment: "Online Payment — Simulated",
+            paid: true,
+            items: [
+                ["1 × Large Works Pizza", 2699],
+                ["1 × Large Donair", 1699]
+            ]
+        },
+        {
+            customer: "Demo Customer C",
+            type: "Delivery",
+            payment: "Pay on Delivery",
+            paid: false,
+            items: [
+                ["1 × Pizza Special #9", 4999],
+                ["1 × Onion Rings", 999]
+            ]
+        }
+    ];
+
+    const sample = samples[(nextId - 1001) % samples.length];
+
+    orders.unshift({
+        ...sample,
+        id: nextId++,
+        status: "New",
+        time: new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        })
+    });
+
+    renderOrders();
+}
+
+function advanceOrder(id) {
+    const order = orders.find(o => o.id === id);
+    if (!order) return;
+
+    const index = stages.indexOf(order.status);
+
+    if (index < stages.length - 1) {
+        order.status = stages[index + 1];
+    }
+
+    renderOrders();
+}
+
+function markPaid(id) {
+    const order = orders.find(o => o.id === id);
+    if (order) order.paid = true;
+    renderOrders();
+}
+
+function resetDemo() {
+    orders = [];
+    nextId = 1001;
+    addDemoOrder();
+    addDemoOrder();
+    addDemoOrder();
+}
+
+function renderOrders() {
+
+    document.getElementById("newCount").textContent =
+        orders.filter(o => o.status === "New").length;
+
+    document.getElementById("preparingCount").textContent =
+        orders.filter(o =>
+            o.status === "Accepted" ||
+            o.status === "Preparing"
+        ).length;
+
+    document.getElementById("readyCount").textContent =
+        orders.filter(o => o.status === "Ready").length;
+
+    document.getElementById("completedCount").textContent =
+        orders.filter(o => o.status === "Completed").length;
+
+    document.getElementById("orders").innerHTML =
+        orders.map(order => {
+
+        const subtotal = order.items.reduce(
+            (sum, item) => sum + item[1], 0
+        );
+
+        const tax = Math.round(subtotal * 0.14);
+        const total = subtotal + tax;
+
+        const actions = {
+            New: "Accept Order",
+            Accepted: "Start Preparing",
+            Preparing: "Mark Ready",
+            Ready: "Complete Order"
+        };
+
+        return `
+        <article class="order">
+
+            <div class="order-header">
+                <strong>Order #${order.id}</strong>
+                <span class="status ${order.status}">
+                    ${order.status}
+                </span>
+            </div>
+
+            <div class="order-body">
+
+                <h2>${order.customer}</h2>
+
+                <p><strong>Time:</strong> ${order.time}</p>
+                <p><strong>Order Type:</strong> ${order.type}</p>
+                <p><strong>Payment:</strong> ${order.payment}</p>
+
+                <p class="${order.paid ? "paid" : "unpaid"}">
+                    ${order.paid ? "PAID — DEMO" : "PAYMENT DUE"}
+                </p>
+
+                <hr>
+
+                ${order.items.map(item => `
+                    <div class="item">
+                        ${item[0]}
+                        <strong>${money(item[1])}</strong>
+                    </div>
+                `).join("")}
+
+                <p>Subtotal: ${money(subtotal)}</p>
+                <p>HST (14%): ${money(tax)}</p>
+
+                ${order.type === "Delivery"
+                    ? "<p>Delivery fee not configured.</p>"
+                    : ""}
+
+                <p class="total">
+                    Total: ${money(total)}
+                </p>
+
+                ${order.status !== "Completed" ? `
+                    <button onclick="advanceOrder(${order.id})">
+                        ${actions[order.status]}
+                    </button>
+                ` : "<p><strong>Order Completed</strong></p>"}
+
+                ${!order.paid ? `
+                    <button class="secondary"
+                        onclick="markPaid(${order.id})">
+                        Mark Paid — Demo
+                    </button>
+                ` : ""}
+
+            </div>
+        </article>
+        `;
+
+    }).join("");
+}
+
+resetDemo();
+
+</script>
+
+</body>
+</html>
