@@ -1,0 +1,670 @@
+[
+  {
+    "id": "1",
+    "cat": "Classic Pizza",
+    "name": "Works Pizza",
+    "prices": {
+      "9\" Small": 1499,
+      "12\" Medium": 1999,
+      "16\" Large": 2699,
+      "18\" XLarge": 3499
+    },
+    "desc": "Pizza sauce, mozza, pepperoni, salami, mushrooms, red onions, green peppers, bacon",
+    "opts": []
+  },
+  {
+    "id": "2",
+    "cat": "Classic Pizza",
+    "name": "Meat Lovers",
+    "prices": {
+      "9\" Small": 1499,
+      "12\" Medium": 1999,
+      "16\" Large": 2699,
+      "18\" XLarge": 3499
+    },
+    "desc": "Pizza sauce, mozza, pepperoni, salami, bacon, ground beef, Italian sausage",
+    "opts": []
+  },
+  {
+    "id": "3",
+    "cat": "Classic Pizza",
+    "name": "Canadian Classic",
+    "prices": {
+      "9\" Small": 1499,
+      "12\" Medium": 1999,
+      "16\" Large": 2699,
+      "18\" XLarge": 3499
+    },
+    "desc": "Sweet sauce, mozza, double pepperoni, mushrooms, bacon",
+    "opts": []
+  },
+  {
+    "id": "4",
+    "cat": "Classic Pizza",
+    "name": "Cheese Lovers Pizza",
+    "prices": {
+      "9\" Small": 1499,
+      "12\" Medium": 1999,
+      "16\" Large": 2699,
+      "18\" XLarge": 3499
+    },
+    "desc": "Pizza sauce, mozza, cheddar, feta, parmesan",
+    "opts": []
+  },
+  {
+    "id": "5",
+    "cat": "Classic Pizza",
+    "name": "Veggie Pizza",
+    "prices": {
+      "9\" Small": 1499,
+      "12\" Medium": 1999,
+      "16\" Large": 2699,
+      "18\" XLarge": 3499
+    },
+    "desc": "Pizza sauce, mozza, oregano, red onions, mushrooms, green peppers, tomatoes, black olives",
+    "opts": []
+  },
+  {
+    "id": "6",
+    "cat": "Classic Pizza",
+    "name": "Hawaiian Pizza",
+    "prices": {
+      "9\" Small": 1499,
+      "12\" Medium": 1999,
+      "16\" Large": 2699,
+      "18\" XLarge": 3499
+    },
+    "desc": "Pizza sauce, mozza, double ham, double pineapple",
+    "opts": []
+  },
+  {
+    "id": "7",
+    "cat": "Classic Pizza",
+    "name": "Greek Pizza",
+    "prices": {
+      "9\" Small": 1499,
+      "12\" Medium": 1999,
+      "16\" Large": 2699,
+      "18\" XLarge": 3499
+    },
+    "desc": "Pizza sauce, mozza, feta, oregano, tomatoes, onions, black olives",
+    "opts": []
+  },
+  {
+    "id": "8",
+    "cat": "Classic Pizza",
+    "name": "Mediterranean Pizza",
+    "prices": {
+      "9\" Small": 1499,
+      "12\" Medium": 1999,
+      "16\" Large": 2699,
+      "18\" XLarge": 3499
+    },
+    "desc": "Pizza sauce, mozza, feta, red onions, green peppers, tomatoes, black olives",
+    "opts": []
+  },
+  {
+    "id": "9",
+    "cat": "Gourmet Pizza",
+    "name": "Chicken Caesar Pizza",
+    "prices": {
+      "9\" Small": 1699,
+      "12\" Medium": 2199,
+      "16\" Large": 2999,
+      "18\" XLarge": 3799
+    },
+    "desc": "Garlic spread, chicken breast strips, mozza, cheddar, parmesan, onions, tomatoes, Caesar dressing, bacon",
+    "opts": []
+  },
+  {
+    "id": "10",
+    "cat": "Gourmet Pizza",
+    "name": "Specialty Pizza",
+    "prices": {
+      "9\" Small": 1699,
+      "12\" Medium": 2199,
+      "16\" Large": 2999,
+      "18\" XLarge": 3799
+    },
+    "desc": "Pizza sauce, Brothers pepperoni, mozza, red onions, hot peppers, green peppers, tomatoes, bacon, ground beef",
+    "opts": []
+  },
+  {
+    "id": "11",
+    "cat": "Gourmet Pizza",
+    "name": "Chicken Garlic Fingers",
+    "prices": {
+      "9\" Small": 1699,
+      "12\" Medium": 2199,
+      "16\" Large": 2999,
+      "18\" XLarge": 3799
+    },
+    "desc": "Garlic spread, mozza, spicy chicken, mushrooms",
+    "opts": []
+  },
+  {
+    "id": "12",
+    "cat": "Gourmet Pizza",
+    "name": "Bubba Donair Pizza",
+    "prices": {
+      "9\" Small": 1699,
+      "12\" Medium": 2199,
+      "16\" Large": 2999,
+      "18\" XLarge": 3799
+    },
+    "desc": "Garlic spread, mozza, beef donair meat, onions, tomatoes, donair sauce on side",
+    "opts": []
+  },
+  {
+    "id": "13",
+    "cat": "Gourmet Pizza",
+    "name": "BBQ Chicken",
+    "prices": {
+      "9\" Small": 1699,
+      "12\" Medium": 2199,
+      "16\" Large": 2999,
+      "18\" XLarge": 3799
+    },
+    "desc": "Bull’s Eye BBQ sauce, mozza, spicy chicken, mushrooms, red onions, green peppers",
+    "opts": []
+  },
+  {
+    "id": "14",
+    "cat": "Gourmet Pizza",
+    "name": "Donair Pizza",
+    "prices": {
+      "9\" Small": 1699,
+      "12\" Medium": 2199,
+      "16\" Large": 2999,
+      "18\" XLarge": 3799
+    },
+    "desc": "Beef donair meat, mozza, red onions, tomatoes, donair sauce on side",
+    "opts": []
+  },
+  {
+    "id": "15",
+    "cat": "Build Your Own",
+    "name": "Cheese Pizza",
+    "prices": {
+      "9\" Small": 1299,
+      "12\" Medium": 1699,
+      "16\" Large": 1999,
+      "18\" XLarge": 2699
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "16",
+    "cat": "Garlic Fingers",
+    "name": "Regular Garlic Fingers",
+    "prices": {
+      "9\" Small": 1199,
+      "12\" Medium": 1599,
+      "16\" Large": 2299,
+      "18\" XLarge": 2699
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "17",
+    "cat": "Garlic Fingers",
+    "name": "4 Cheese Garlic Fingers",
+    "prices": {
+      "9\" Small": 1599,
+      "12\" Medium": 1999,
+      "16\" Large": 2599,
+      "18\" XLarge": 3299
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "18",
+    "cat": "Specials",
+    "name": "Special #1",
+    "prices": {
+      "Deal": 3499
+    },
+    "desc": "Any 2 Medium Classic Pizzas",
+    "opts": []
+  },
+  {
+    "id": "19",
+    "cat": "Specials",
+    "name": "Special #2",
+    "prices": {
+      "Deal": 4699
+    },
+    "desc": "Any 2 Large Classic Pizzas",
+    "opts": []
+  },
+  {
+    "id": "20",
+    "cat": "Specials",
+    "name": "Special #4",
+    "prices": {
+      "Deal": 5799
+    },
+    "desc": "2 Extra Large Classic Pizzas",
+    "opts": []
+  },
+  {
+    "id": "21",
+    "cat": "Specials",
+    "name": "Special #5",
+    "prices": {
+      "Deal": 2399
+    },
+    "desc": "Two Medium Donairs",
+    "opts": []
+  },
+  {
+    "id": "22",
+    "cat": "Specials",
+    "name": "Special #6",
+    "prices": {
+      "Deal": 1899
+    },
+    "desc": "Large Pepperoni Pizza",
+    "opts": []
+  },
+  {
+    "id": "23",
+    "cat": "Specials",
+    "name": "Special #7",
+    "prices": {
+      "Deal": 2499
+    },
+    "desc": "Large Three Topping Pizza",
+    "opts": []
+  },
+  {
+    "id": "24",
+    "cat": "Specials",
+    "name": "Special #9",
+    "prices": {
+      "Deal": 4999
+    },
+    "desc": "2 Medium Classic Pizzas, Medium Garlic Fingers & 2L Pop",
+    "opts": []
+  },
+  {
+    "id": "25",
+    "cat": "Specials",
+    "name": "Special #10",
+    "prices": {
+      "Deal": 3699
+    },
+    "desc": "Large Pizza & Medium Garlic Fingers",
+    "opts": []
+  },
+  {
+    "id": "26",
+    "cat": "Donairs",
+    "name": "Donair",
+    "prices": {
+      "Small": 1099,
+      "Medium": 1399,
+      "Large": 1699,
+      "Super": 1999
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "27",
+    "cat": "Donairs",
+    "name": "Small Donair Plate",
+    "prices": {
+      "Regular": 1599
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "28",
+    "cat": "Donairs",
+    "name": "Large Donair Plate",
+    "prices": {
+      "Regular": 1899
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "29",
+    "cat": "Donairs",
+    "name": "Donair Egg Rolls (2)",
+    "prices": {
+      "Regular": 599
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "30",
+    "cat": "Donairs",
+    "name": "Donair Dippers (6)",
+    "prices": {
+      "Regular": 799
+    },
+    "desc": "Includes sauce",
+    "opts": []
+  },
+  {
+    "id": "31",
+    "cat": "Poutine",
+    "name": "Regular Poutine",
+    "prices": {
+      "Small": 899,
+      "Large": 1199
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "32",
+    "cat": "Poutine",
+    "name": "Donair Poutine",
+    "prices": {
+      "Small": 1199,
+      "Large": 1499
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "33",
+    "cat": "Poutine",
+    "name": "Chicken Poutine",
+    "prices": {
+      "Small": 1199,
+      "Large": 1499
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "34",
+    "cat": "Poutine",
+    "name": "Hamburger Poutine",
+    "prices": {
+      "Small": 1199,
+      "Large": 1499
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "35",
+    "cat": "Poutine",
+    "name": "Bacon Poutine",
+    "prices": {
+      "Small": 1199,
+      "Large": 1499
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "36",
+    "cat": "Panzerotti",
+    "name": "Donair Panzerotti",
+    "prices": {
+      "Regular": 1999
+    },
+    "desc": "Oven baked or deep fried",
+    "opts": []
+  },
+  {
+    "id": "37",
+    "cat": "Panzerotti",
+    "name": "Pizza Panzerotti",
+    "prices": {
+      "Regular": 1999
+    },
+    "desc": "Oven baked or deep fried",
+    "opts": []
+  },
+  {
+    "id": "38",
+    "cat": "Wings",
+    "name": "Chicken Wings",
+    "prices": {
+      "10 Pieces": 1699,
+      "20 Pieces": 3099
+    },
+    "desc": "Mild, Medium, Hot, BBQ, Honey Garlic",
+    "opts": []
+  },
+  {
+    "id": "39",
+    "cat": "Nachos",
+    "name": "12\" Medium Nachos",
+    "prices": {
+      "Medium": 1899
+    },
+    "desc": "Tomatoes, green peppers, black olives, green onions, hot peppers. Salsa and sour cream on side.",
+    "opts": []
+  },
+  {
+    "id": "40",
+    "cat": "Appetizers",
+    "name": "Onion Rings",
+    "prices": {
+      "Regular": 999
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "41",
+    "cat": "Appetizers",
+    "name": "Garlic Bread with Cheese",
+    "prices": {
+      "Regular": 799
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "42",
+    "cat": "Appetizers",
+    "name": "Mozza Sticks & Chips (8 pcs)",
+    "prices": {
+      "Regular": 1299
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "43",
+    "cat": "Appetizers",
+    "name": "French Fries",
+    "prices": {
+      "Regular": 799
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "44",
+    "cat": "Appetizers",
+    "name": "Deep Fried Pickles (6 pcs)",
+    "prices": {
+      "Regular": 999
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "45",
+    "cat": "Appetizers",
+    "name": "Garlic Bites",
+    "prices": {
+      "Regular": 799
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "46",
+    "cat": "Appetizers",
+    "name": "Jalapeño Poppers",
+    "prices": {
+      "Regular": 899
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "47",
+    "cat": "Subs",
+    "name": "Pizza Sub",
+    "prices": {
+      "Small": 1099,
+      "Large": 1399
+    },
+    "desc": "Pizza sauce, salami, pepperoni, mushrooms, mozza, onions, green peppers, bacon",
+    "opts": []
+  },
+  {
+    "id": "48",
+    "cat": "Subs",
+    "name": "Spicy Chicken Sub",
+    "prices": {
+      "Small": 1099,
+      "Large": 1399
+    },
+    "desc": "Mayo, BBQ sauce, spicy chicken, mushrooms, green peppers, mozza, onions, tomatoes, lettuce",
+    "opts": []
+  },
+  {
+    "id": "49",
+    "cat": "Subs",
+    "name": "Cold Cuts Sub",
+    "prices": {
+      "Small": 1099,
+      "Large": 1399
+    },
+    "desc": "Mayo, ham, salami, pepperoni, mozza, onions, tomatoes, lettuce, pickles",
+    "opts": []
+  },
+  {
+    "id": "50",
+    "cat": "Subs",
+    "name": "Donair Sub",
+    "prices": {
+      "Small": 1099,
+      "Large": 1399
+    },
+    "desc": "Donair meat, onions, tomatoes, mozza, donair sauce on side",
+    "opts": []
+  },
+  {
+    "id": "51",
+    "cat": "Subs",
+    "name": "Bubba Donair Sub",
+    "prices": {
+      "Small": 1099,
+      "Large": 1399
+    },
+    "desc": "Garlic spread, donair meat, onions, tomatoes, mozza, donair sauce on side",
+    "opts": []
+  },
+  {
+    "id": "52",
+    "cat": "Subs",
+    "name": "Veggie Sub",
+    "prices": {
+      "Small": 1099,
+      "Large": 1399
+    },
+    "desc": "Mayo, mushrooms, green peppers, onions, tomatoes, black olives, mozza, lettuce",
+    "opts": []
+  },
+  {
+    "id": "53",
+    "cat": "Salads",
+    "name": "Caesar",
+    "prices": {
+      "Small": 999,
+      "Large": 1099
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "54",
+    "cat": "Salads",
+    "name": "Chicken Caesar",
+    "prices": {
+      "Small": 1199,
+      "Large": 1399
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "55",
+    "cat": "Drinks",
+    "name": "Chocolate Milk",
+    "prices": {
+      "Regular": 299
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "56",
+    "cat": "Drinks",
+    "name": "Can of Pop",
+    "prices": {
+      "Regular": 199
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "57",
+    "cat": "Drinks",
+    "name": "Bottle of Pop (591 ml)",
+    "prices": {
+      "Regular": 299
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "58",
+    "cat": "Drinks",
+    "name": "2 Litre Pop",
+    "prices": {
+      "Regular": 499
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "59",
+    "cat": "Drinks",
+    "name": "Energy Drink",
+    "prices": {
+      "Regular": 399
+    },
+    "desc": "",
+    "opts": []
+  },
+  {
+    "id": "60",
+    "cat": "Drinks",
+    "name": "Bottled Water",
+    "prices": {
+      "Regular": 250
+    },
+    "desc": "",
+    "opts": []
+  }
+]
