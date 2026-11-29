@@ -8,173 +8,255 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  background:#141414;
  color:white;
  font-family:Arial,sans-serif;
 }
+
 .app{
+ height:100vh;
  height:100dvh;
  display:flex;
  flex-direction:column;
- padding:1.2vh;
- gap:1vh;
+ padding:8px;
+ gap:6px;
 }
+
 header{
- text-align:center;
  display:flex;
  align-items:center;
  justify-content:center;
- gap:15px;
+ gap:12px;
 }
+
 header img{
- width:7vh;
- height:7vh;
+ height:4.5vh;
+ width:4.5vh;
  object-fit:contain;
 }
+
 h1{
- font-size:clamp(20px,3vh,42px);
  margin:0;
+ font-size:2.5vh;
 }
+
 .subtitle{
- color:#aaa;
- font-size:1.5vh;
- letter-spacing:2px;
+ text-align:center;
+ color:#bbb;
+ font-size:1.1vh;
 }
+
 .stats{
  display:grid;
  grid-template-columns:repeat(4,1fr);
- gap:8px;
+ gap:5px;
 }
+
 .stat{
  background:#292929;
+ border-radius:5px;
+ padding:4px;
  text-align:center;
- border-radius:8px;
- padding:8px;
- font-size:1.5vh;
+ font-size:1.1vh;
 }
+
 .stat strong{
- display:block;
- font-size:2.8vh;
+ font-size:2vh;
+ margin-right:6px;
 }
+
 .red{color:#ff5151}
 .amber{color:#ffc044}
 .green{color:#62e895}
+
 #orders{
  flex:1;
  min-height:0;
  display:grid;
  grid-template-rows:repeat(5,minmax(0,1fr));
- gap:1vh;
+ gap:6px;
 }
+
 .ticket{
- background:#fff;
+ background:white;
  color:#111;
- border-radius:9px;
+ border-radius:6px;
  overflow:hidden;
  display:flex;
  flex-direction:column;
 }
+
 .tickethead{
+ background:#c71922;
+ color:white;
  display:flex;
  justify-content:space-between;
  align-items:center;
- background:#c71922;
- color:white;
- padding:.65vh 12px;
+ padding:4px 10px;
+ font-size:1.65vh;
  font-weight:bold;
- font-size:clamp(13px,2vh,28px);
 }
+
 .preparing .tickethead{
  background:#a66c00;
 }
+
 .ready .tickethead{
  background:#167b3e;
 }
+
 .ticketbody{
  flex:1;
  min-height:0;
  display:flex;
- align-items:center;
- gap:12px;
- padding:.6vh 12px;
+ gap:8px;
+ padding:4px 8px;
 }
+
 .food{
  flex:1;
  min-width:0;
- max-height:100%;
  overflow:auto;
- font-size:clamp(13px,1.85vh,26px);
+ font-size:1.65vh;
+ line-height:1.13;
  font-weight:bold;
- line-height:1.25;
 }
+
+.fooditem{
+ margin:0;
+ padding:0;
+}
+
 .note{
- color:#c00000;
- font-size:.85em;
- margin-top:4px;
+ color:#bd0000;
+ font-size:.9em;
+ margin-top:3px;
 }
+
+.more{
+ color:#bd0000;
+ font-weight:bold;
+}
+
 .action{
- width:27%;
+ width:24%;
  display:flex;
  flex-direction:column;
+ justify-content:center;
  gap:5px;
- text-align:center;
 }
-.elapsed{
- font-size:1.4vh;
- color:#555;
-}
+
 button{
  border:0;
- border-radius:7px;
+ border-radius:5px;
  background:#383838;
  color:white;
  font-weight:bold;
- padding:10px;
+ padding:8px 4px;
  cursor:pointer;
- font-size:clamp(12px,1.5vh,22px);
+ font-size:1.3vh;
 }
+
 button:hover{
- filter:brightness(1.2);
+ filter:brightness(1.25);
 }
+
 .accept{background:#c71922}
 .prepare{background:#a66c00}
 .complete{background:#167b3e}
+
 .empty{
- border:2px dashed #414141;
- border-radius:9px;
+ border:2px dashed #444;
+ border-radius:6px;
  display:flex;
  align-items:center;
  justify-content:center;
- color:#888;
- font-size:2vh;
+ color:#999;
+ font-size:1.6vh;
 }
+
 .controls{
  display:flex;
- gap:8px;
  justify-content:center;
- flex-wrap:wrap;
+ gap:6px;
 }
+
+.controls button{
+ flex:1;
+}
+
 footer{
  text-align:center;
- font-size:1.2vh;
+ font-size:1vh;
  color:#aaa;
 }
+
 #clock{
- color:#ddd;
- font-size:1.6vh;
  text-align:center;
+ color:#ddd;
+ font-size:1.2vh;
+}
+
+#overlay{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:rgba(0,0,0,.9);
+ z-index:100;
+ align-items:center;
+ justify-content:center;
+ padding:5vw;
+}
+
+#overlay.open{
+ display:flex;
+}
+
+.fullticket{
+ background:white;
+ color:#111;
+ width:100%;
+ max-height:90vh;
+ overflow:auto;
+ padding:25px;
+ border-radius:12px;
+}
+
+.fullticket h2{
+ margin-top:0;
+ font-size:3vh;
+}
+
+.fullticket .fooditem{
+ padding:10px 0;
+ border-bottom:1px solid #ddd;
+ font-size:2.5vh;
+}
+
+.fullticket .note{
+ font-size:2.3vh;
+}
+
+.fullticket button{
+ width:100%;
+ padding:18px;
+ margin-top:15px;
+ font-size:2vh;
 }
 </style>
 </head>
 
 <body>
+
 <div class="app">
 
 <header>
  <img src="logo.jpg" alt=""
  onerror="this.style.display='none'">
+
  <div>
   <h1>BRIDGEWATER PIZZA</h1>
   <div class="subtitle">KITCHEN ORDER DISPLAY</div>
@@ -187,12 +269,15 @@ footer{
  <div class="stat red">
   <strong id="newCount">0</strong>NEW
  </div>
+
  <div class="stat amber">
   <strong id="prepCount">0</strong>PREPARING
  </div>
+
  <div class="stat green">
   <strong id="readyCount">0</strong>READY
  </div>
+
  <div class="stat">
   <strong id="waitingCount">0</strong>WAITING
  </div>
@@ -203,22 +288,26 @@ footer{
 <div class="controls">
  <button onclick="addOrder()">+ Test Order</button>
  <button id="soundButton" onclick="enableSound()">
-  Enable Sound
+ Enable Sound
  </button>
  <button onclick="fullScreen()">Full Screen</button>
  <button onclick="resetDemo()">Reset</button>
 </div>
 
 <footer>
- DEMONSTRATION ONLY •
+ DEMO MODE •
  <span id="completedCount">0</span> completed
- <br>
- Powered by Virtual Media Masters
+ • Powered by Virtual Media Masters
 </footer>
 
 </div>
 
+<div id="overlay">
+ <div class="fullticket" id="fullticket"></div>
+</div>
+
 <script>
+
 let orders=[];
 let completed=0;
 let nextId=1001;
@@ -228,17 +317,24 @@ const samples=[
  {
   type:"PICKUP",
   items:[
-   "1 × Large Pepperoni Pizza",
+   "2 × Large Pepperoni Pizza",
    "1 × Medium Garlic Fingers",
-   "1 × 2L Pepsi"
+   "2 × Large Donairs",
+   "1 × Large Poutine",
+   "1 × 2L Pepsi",
+   "2 × Egg Rolls"
   ],
-  note:"Extra crispy"
+  note:"Extra crispy pizza"
  },
  {
   type:"DELIVERY",
   items:[
    "2 × Large Classic Pizzas",
-   "1 × Large Garlic Fingers"
+   "1 × Large Garlic Fingers",
+   "1 × Large Loaded Poutine",
+   "10 × Chicken Wings",
+   "1 × Medium Donair",
+   "1 × 2L Pepsi"
   ],
   note:"No onions"
  },
@@ -246,7 +342,11 @@ const samples=[
   type:"PICKUP",
   items:[
    "1 × Large Donair",
-   "1 × Large Poutine"
+   "1 × Large Poutine",
+   "1 × Medium Pepperoni Pizza",
+   "1 × Small Garlic Fingers",
+   "1 × Panzerotti",
+   "2 × Bottled Water"
   ],
   note:"Extra donair sauce"
  },
@@ -254,17 +354,25 @@ const samples=[
   type:"PICKUP",
   items:[
    "1 × XL Meat Lovers Pizza",
+   "1 × Large Garlic Fingers",
+   "20 × Chicken Wings",
+   "1 × Medium Nachos",
+   "1 × Small Donair",
    "1 × 2L Pepsi"
   ],
-  note:""
+  note:"Wings well done"
  },
  {
   type:"DELIVERY",
   items:[
    "2 × Medium Classic Pizzas",
-   "1 × Medium Garlic Fingers"
+   "1 × Medium Garlic Fingers",
+   "2 × Large Donairs",
+   "1 × Large Loaded Poutine",
+   "1 × Large Sub",
+   "2 × Pepsi Cans"
   ],
-  note:""
+  note:"Sauce on the side"
  }
 ];
 
@@ -273,7 +381,7 @@ function enableSound(){
  window.webkitAudioContext;
 
  if(!Audio){
-  alert("Audio is not supported on this device.");
+  alert("Audio is not supported.");
   return;
  }
 
@@ -281,10 +389,10 @@ function enableSound(){
 
  audio.resume().then(()=>{
   document.getElementById("soundButton")
-  .textContent="Sound Enabled";
+   .textContent="Sound Enabled";
   beep();
  }).catch(()=>{
-  alert("Unable to enable audio.");
+  alert("Unable to enable sound.");
  });
 }
 
@@ -334,6 +442,7 @@ function advance(id){
   orders=orders.filter(o=>o.id!==id);
  }
 
+ closeOrder();
  render();
 }
 
@@ -341,8 +450,39 @@ function elapsed(created){
  const seconds=Math.max(
   0,Math.floor((Date.now()-created)/1000)
  );
+
  return Math.floor(seconds/60)+":"+
  String(seconds%60).padStart(2,"0");
+}
+
+function viewOrder(id){
+ const order=orders.find(o=>o.id===id);
+ if(!order)return;
+
+ document.getElementById("fullticket").innerHTML=`
+  <h2>ORDER #${order.id} — ${order.type}</h2>
+
+  ${order.items.map(item=>
+   `<div class="fooditem">${item}</div>`
+  ).join("")}
+
+  <div class="note">${order.note}</div>
+
+  <button class="${["accept","prepare","complete"][order.status]}"
+   onclick="advance(${order.id})">
+   ${["ACCEPT ORDER","MARK READY","COMPLETE ORDER"][order.status]}
+  </button>
+
+  <button onclick="closeOrder()">CLOSE ORDER</button>
+ `;
+
+ document.getElementById("overlay")
+ .classList.add("open");
+}
+
+function closeOrder(){
+ document.getElementById("overlay")
+ .classList.remove("open");
 }
 
 function render(){
@@ -358,39 +498,49 @@ function render(){
   ticket.className="ticket "+
    ["new","preparing","ready"][order.status];
 
-  const time=new Date(order.created)
-   .toLocaleTimeString("en-CA",{
-    hour:"numeric",
-    minute:"2-digit",
-    timeZone:"America/Halifax"
-   });
-
   ticket.innerHTML=`
    <div class="tickethead">
-    <span>#${order.id} — ${order.type}</span>
-    <span>${time}</span>
+    <span>#${order.id} — ${order.type}
+    • ${order.items.length} lines</span>
+
+    <span data-created="${order.created}">
+     ${elapsed(order.created)}
+    </span>
    </div>
 
    <div class="ticketbody">
+
     <div class="food">
-     ${order.items.map(item=>
-      `<div>${item}</div>`).join("")}
+
+     ${order.items.slice(0,6).map(item=>
+      `<div class="fooditem">${item}</div>`
+     ).join("")}
+
+     ${order.items.length>6?
+      `<div class="more">
+       + ${order.items.length-6} more lines
+       — VIEW FULL ORDER
+      </div>`:""}
+
      ${order.note?
       `<div class="note">${order.note}</div>`:""}
+
     </div>
 
     <div class="action">
-     <div class="elapsed"
-      data-created="${order.created}">
-      ${elapsed(order.created)}
-     </div>
 
      <button
       class="${["accept","prepare","complete"][order.status]}"
       onclick="advance(${order.id})">
       ${["ACCEPT","MARK READY","COMPLETE"][order.status]}
      </button>
+
+     <button onclick="viewOrder(${order.id})">
+      FULL ORDER
+     </button>
+
     </div>
+
    </div>
   `;
 
@@ -425,13 +575,14 @@ function fullScreen(){
   document.exitFullscreen();
  }else if(document.documentElement.requestFullscreen){
   document.documentElement.requestFullscreen()
-   .catch(()=>alert("Full screen is unavailable."));
+   .catch(()=>alert("Full screen unavailable."));
  }else{
-  alert("Use your browser's full-screen option.");
+  alert("Use the player's full-screen option.");
  }
 }
 
 function resetDemo(){
+ closeOrder();
  orders=[];
  completed=0;
  nextId=1001;
@@ -459,11 +610,15 @@ function updateClock(){
  });
 }
 
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape")closeOrder();
+});
+
 setInterval(updateClock,1000);
 
 resetDemo();
 updateClock();
-</script>
 
+</script>
 </body>
 </html>
