@@ -55,9 +55,9 @@ header img{width:80px}
 </header>
 
 <div class="notice">
-DEMO MODE — Use fictional customer details only.
-Orders appear on the dashboard in this browser.
-No real payments are collected.
+TEST MODE — Use fictional customer details only.
+Free delivery. Pay at the store or at your door.
+Orders are not yet open to the public.
 </div>
 
 <nav id="nav"></nav>
@@ -95,8 +95,7 @@ No real payments are collected.
 
 <label>Payment
 <select name="payment">
-<option value="arrival">Pay on pickup / delivery</option>
-<option value="online">Pay online — Demo</option>
+<option value="arrival">Pay at store</option>
 </select>
 </label>
 
@@ -115,10 +114,6 @@ Place order
 
 <footer>
 All prices subject to 14% HST.
-<br><br>
-<a href="dashboard.html" style="color:white">
-Restaurant Dashboard
-</a>
 <br><br>
 Powered by Halifax Virtual Media Masters & Events Ltd.
 </footer>
@@ -149,9 +144,34 @@ Powered by Halifax Virtual Media Masters & Events Ltd.
 </form>
 </dialog>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInAnonymously, inMemoryPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-const STORAGE_KEY = "bridgewater_demo_orders_v1";
+const app = initializeApp({
+ apiKey: "AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w",
+ authDomain: "vmm-bridgewater-pizza.firebaseapp.com",
+ databaseURL: "https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com",
+ projectId: "vmm-bridgewater-pizza",
+ storageBucket: "vmm-bridgewater-pizza.firebasestorage.app",
+ messagingSenderId: "577276506621",
+ appId: "1:577276506621:web:44a06827b7baa166ab6994"
+});
+
+const auth = getAuth(app);
+const db = getDatabase(app);
+const TEST_SUBMISSION_ENABLED = false;
+
+let guest;
+
+async function getGuest(){
+ if (!guest) {
+  await setPersistence(auth,inMemoryPersistence);
+  guest = (await signInAnonymously(auth)).user;
+ }
+ return guest;
+}
 
 const sizes = [
 '9" Small',
@@ -575,7 +595,7 @@ $("totals").innerHTML=`
 
 if($("fulfillment").value==="Delivery"){
 const p=document.createElement("p");
-p.textContent="Delivery fee not configured.";
+p.textContent="Delivery: FREE";
 $("totals").append(p);
 }
 }
@@ -584,12 +604,16 @@ $("fulfillment").onchange=()=>{
 const d=$("fulfillment").value==="Delivery";
 
 $("address").hidden=!d;
+document.querySelector("[name=payment] option").textContent=d?"Pay at door":"Pay at store";
+
+if(!d) $("address").querySelector("input").value="";
+
 $("address").querySelector("input").required=d;
 
 render();
 };
 
-$("checkout").onsubmit=e=>{
+$("checkout").onsubmit=async e=>{
 
 e.preventDefault();
 
@@ -608,50 +632,56 @@ const subtotal=cart.reduce(
 
 const tax=Math.round(subtotal*0.14);
 
-const order={
-id:crypto.randomUUID(),
-createdAt:new Date().toISOString(),
-customer,
-items:JSON.parse(JSON.stringify(cart)),
-subtotal,
-tax,
-total:subtotal+tax,
-status:"New",
-paid:false,
-paymentStatus:customer.payment==="online"
-?"Simulated online payment — not collected"
-:"Payment due",
-demo:true
-};
+if (!TEST_SUBMISSION_ENABLED) {
+ $("result").textContent="Ordering is not open yet. Your cart has been retained.";
+ return;
+}
 
-try{
+const button=e.target.querySelector('button[type="submit"]');
 
-const orders=JSON.parse(
-localStorage.getItem(STORAGE_KEY)||"[]"
-);
+button.disabled=true;
 
-orders.unshift(order);
+try {
 
-localStorage.setItem(
-STORAGE_KEY,
-JSON.stringify(orders)
-);
+ const user=await getGuest();
+ const id=crypto.randomUUID();
 
-$("result").textContent=
-"Demo order saved successfully! Order #"+
-order.id.slice(0,8).toUpperCase()+
-". Open the restaurant dashboard in this browser.";
+ const order={
+ id,
+ ownerUid:user.uid,
+ createdAt:new Date().toISOString(),
+ receivedAt:serverTimestamp(),
+ customer,
+ items:JSON.parse(JSON.stringify(cart)),
+ subtotal,
+ tax,
+ total:subtotal+tax,
+ status:"New",
+ paid:false,
+ paymentStatus:"Payment due",
+ demo:true
+ };
 
-cart.length=0;
+ await set(ref(db,"orders/"+id),order);
 
-e.target.reset();
-$("fulfillment").onchange();
-render();
+ $("result").textContent=
+ "Test order received! Order #"+
+ id.slice(0,8).toUpperCase();
 
-}catch(err){
+ cart.length=0;
+ e.target.reset();
+ $("fulfillment").onchange();
 
-$("result").textContent=
-"Unable to save order. Check your browser storage settings.";
+} catch(err) {
+
+ console.error(err);
+
+ $("result").textContent=
+ "Order not confirmed. Your cart has been retained.";
+
+} finally {
+
+ button.disabled=false;
 
 }
 };
