@@ -161,7 +161,7 @@ const app = initializeApp({
 
 const auth = getAuth(app);
 const db = getDatabase(app);
-const TEST_SUBMISSION_ENABLED = false;
+const TEST_SUBMISSION_ENABLED = true;
 
 let guest;
 
@@ -677,7 +677,7 @@ try {
  console.error(err);
 
  $("result").textContent=
- "Order not confirmed. Your cart has been retained.";
+ "Test order was not accepted by Firebase. Your cart is retained. Check database permissions before retrying.";
 
 } finally {
 
