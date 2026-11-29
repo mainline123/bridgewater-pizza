@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bridgewater Pizza Kitchen V6.1</title>
+<title>Bridgewater Pizza Kitchen V6.2</title>
 
 <style>
 *{box-sizing:border-box}
@@ -189,10 +189,16 @@ button{
 
 button:hover{filter:brightness(1.25)}
 
+button:disabled{
+ opacity:.45;
+ cursor:not-allowed;
+}
+
 .accept{background:#c71922}
 .prepare{background:#a66c00}
 .complete{background:#167b3e}
 .dispatch{background:#185ca5}
+.printbutton{background:#185ca5}
 
 .empty{
  border:2px dashed #444;
@@ -317,15 +323,102 @@ footer{
  font-weight:bold;
 }
 
-button:disabled{
- opacity:.45;
- cursor:not-allowed;
-}
-
-#paymentMessage{
+#paymentMessage,#orderMessage{
  color:#b50000;
  font-weight:bold;
  white-space:normal;
+}
+
+#printReceipt{
+ display:none;
+}
+
+.receipt-center{
+ text-align:center;
+}
+
+.receipt-line{
+ border-top:1px dashed black;
+ margin:8px 0;
+}
+
+.receipt-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:flex-start;
+ gap:8px;
+ margin:5px 0;
+}
+
+.receipt-row span:first-child{
+ flex:1;
+ overflow-wrap:anywhere;
+}
+
+.receipt-row span:last-child{
+ white-space:nowrap;
+}
+
+.receipt-total{
+ font-size:15pt;
+ font-weight:bold;
+}
+
+.receipt-note{
+ font-weight:bold;
+ overflow-wrap:anywhere;
+}
+
+@media print{
+
+ @page{
+  margin:4mm;
+ }
+
+ html,body{
+  margin:0!important;
+  padding:0!important;
+  background:white!important;
+  color:black!important;
+  height:auto!important;
+  overflow:visible!important;
+ }
+
+ .app,#login,#overlay{
+  display:none!important;
+ }
+
+ #printReceipt{
+  display:block!important;
+  width:72mm;
+  max-width:100%;
+  margin:0;
+  padding:0;
+  background:white;
+  color:black;
+  font-family:Arial,sans-serif;
+  font-size:10pt;
+  line-height:1.35;
+ }
+
+ #printReceipt h2{
+  font-size:15pt;
+  margin:4px 0;
+ }
+
+ #printReceipt h3{
+  font-size:12pt;
+  margin:5px 0;
+ }
+
+ #printReceipt p{
+  margin:5px 0;
+ }
+
+ .receipt-row{
+  break-inside:avoid;
+ }
+
 }
 </style>
 </head>
@@ -416,7 +509,7 @@ Sign in
 </div>
 
 <footer>
- VERSION 6.1 • <span id="connection">Signed out</span> • FREE DELIVERY •
+ VERSION 6.2 • <span id="connection">Signed out</span> • FREE DELIVERY •
  <span id="completedCount">0</span> completed
  • Powered by Virtual Media Masters
 </footer>
@@ -426,6 +519,8 @@ Sign in
 <div id="overlay">
  <div class="fullticket" id="fullticket"></div>
 </div>
+
+<div id="printReceipt"></div>
 
 <script type="module">
 
@@ -462,6 +557,10 @@ let audio=null;
 let stop=null;
 let stopConnection=null;
 let seen=null;
+let connected=false;
+
+const pendingPayments=new Set();
+const pendingStatus=new Set();
 
 const staff=[
 '3s2ybsQfKGYxcbqPakRRNaGuQUB3',
@@ -543,7 +642,7 @@ function enableSound(){
  window.webkitAudioContext;
 
  if(!Audio){
-  alert("Audio is not supported.");
+  $("soundButton").textContent="Audio unavailable";
   return;
  }
 
@@ -555,7 +654,7 @@ function enableSound(){
   beep();
 
  }).catch(()=>{
-  alert("Unable to enable sound.");
+  $("soundButton").textContent="Sound unavailable";
  });
 
 }
@@ -584,17 +683,22 @@ function beep(){
 }
 
 function blocked(o){
+
+ if(pendingPayments.has(o.id))return true;
+ if(pendingStatus.has(o.id))return true;
+
  return !o.paid && (
   (o.type==='PICKUP' && o.status===2)
   ||o.status===3
  );
+
 }
 
 function markPaid(id){
 
  const o=orders.find(x=>x.id===id);
 
- if(!o||o.paid)return;
+ if(!o||o.paid||pendingPayments.has(id))return;
 
  $('fullticket').innerHTML=`
 
@@ -627,14 +731,22 @@ async function savePayment(id){
 
  const o=orders.find(x=>x.id===id);
 
- if(!o||o.paid)return;
+ if(!o||o.paid||pendingPayments.has(id))return;
 
  const yes=$('yesPayment');
  const cancel=$('cancelPayment');
  const msg=$('paymentMessage');
 
+ if(!connected){
+  msg.textContent='Offline. Check the network before confirming payment.';
+  return;
+ }
+
  yes.disabled=true;
  cancel.disabled=true;
+
+ pendingPayments.add(id);
+ render();
 
  msg.textContent='Saving payment...';
 
@@ -645,9 +757,17 @@ async function savePayment(id){
    paymentStatus:'Payment received'
   });
 
-  viewOrder(id);
+  pendingPayments.delete(id);
+  render();
+
+  if(auth.currentUser && staff.includes(auth.currentUser.uid)){
+   viewOrder(id);
+  }
 
  }catch(e){
+
+  pendingPayments.delete(id);
+  render();
 
   msg.textContent=
    'Payment not saved: '+(e.code||e.message);
@@ -663,7 +783,14 @@ async function advance(id){
 
  const o=orders.find(x=>x.id===id);
 
- if(!o)return;
+ if(!o||blocked(o))return;
+
+ if(!connected){
+  viewOrder(id);
+  $('orderMessage').textContent=
+   'Offline. Check your network connection.';
+  return;
+ }
 
  const finishing=
  (o.type==='PICKUP'&&o.status===2)||
@@ -685,6 +812,9 @@ async function advance(id){
  'Out for Delivery'
  ][o.status+1];
 
+ pendingStatus.add(id);
+ render();
+
  try{
 
  await update(ref(db,'orders/'+o.key),{
@@ -692,11 +822,20 @@ async function advance(id){
  updatedAt:new Date().toISOString()
  });
 
+ pendingStatus.delete(id);
+ render();
  closeOrder();
 
  }catch(e){
 
- alert('Status update not saved: '+e.code);
+ pendingStatus.delete(id);
+ render();
+ viewOrder(id);
+
+ if($('orderMessage')){
+  $('orderMessage').textContent=
+   'Status update not saved: '+(e.code||e.message);
+ }
 
  }
 
@@ -710,6 +849,176 @@ function elapsed(created){
 
  return Math.floor(seconds/60)+":"+
  String(seconds%60).padStart(2,"0");
+}
+
+function orderDate(created){
+
+ return new Date(created).toLocaleString(
+ "en-CA",{
+  timeZone:"America/Halifax",
+  year:"numeric",
+  month:"short",
+  day:"numeric",
+  hour:"numeric",
+  minute:"2-digit"
+ });
+
+}
+
+function printOrder(id){
+
+ const order=orders.find(o=>o.id===id);
+
+ if(!order)return;
+
+ if(pendingPayments.has(id)||pendingStatus.has(id)){
+  if($('orderMessage')){
+   $('orderMessage').textContent=
+    'Please wait until the order update is saved.';
+  }
+  return;
+ }
+
+ const t=totals(order);
+
+ $('printReceipt').innerHTML=`
+
+ <div class="receipt-center">
+
+  <h2>BRIDGEWATER PIZZA</h2>
+
+  <p>487 Upper Branch Road<br>
+  Bridgewater, Nova Scotia<br>
+  902-530-8888</p>
+
+  <div class="receipt-line"></div>
+
+  <h2>ORDER #${order.number}</h2>
+
+  <h3>${order.type}</h3>
+
+  ${order.demo?'<strong>TEST ORDER</strong><br>':""}
+
+  ${safe(orderDate(order.created))}
+
+ </div>
+
+ <div class="receipt-line"></div>
+
+ <strong>CUSTOMER:</strong><br>
+ ${order.customer}<br>
+
+ <strong>PHONE:</strong><br>
+ ${order.phone}
+
+ ${order.type==="DELIVERY"?`
+
+  <div class="receipt-line"></div>
+
+  <strong>DELIVERY ADDRESS:</strong><br>
+  ${order.address}<br><br>
+
+  <strong>DRIVER INSTRUCTIONS:</strong><br>
+  ${order.deliveryNote||"None"}
+
+ `:""}
+
+ <div class="receipt-line"></div>
+
+ <h3>FOOD ORDER</h3>
+
+ ${order.items.map(item=>`
+
+  <div class="receipt-row">
+
+   <span>${item[0]}</span>
+   <span>${money(item[1])}</span>
+
+  </div>
+
+ `).join("")}
+
+ <div class="receipt-line"></div>
+
+ <div class="receipt-note">
+
+  SPECIAL INSTRUCTIONS:<br>
+  ${order.note||"None"}
+
+ </div>
+
+ <div class="receipt-line"></div>
+
+ <div class="receipt-row">
+  <span>Subtotal</span>
+  <span>${money(t.subtotal)}</span>
+ </div>
+
+ ${order.type==="DELIVERY"?`
+
+  <div class="receipt-row">
+   <span>Delivery</span>
+   <span>FREE</span>
+  </div>
+
+ `:""}
+
+ <div class="receipt-row">
+  <span>HST (14%)</span>
+  <span>${money(t.tax)}</span>
+ </div>
+
+ <div class="receipt-line"></div>
+
+ <div class="receipt-row receipt-total">
+  <span>TOTAL</span>
+  <span>${money(t.total)}</span>
+ </div>
+
+ <div class="receipt-line"></div>
+
+ <div class="receipt-center">
+
+  <h3>${paymentMethod(order)}</h3>
+
+  <strong>
+
+   ${order.paid
+    ?"PAYMENT RECEIVED"
+    :"AMOUNT TO COLLECT: "+money(t.total)}
+
+  </strong>
+
+  <div class="receipt-line"></div>
+
+  Thank you for your order!
+
+  <p style="font-size:8pt">
+   Powered by Virtual Media Masters
+  </p>
+
+ </div>
+
+ `;
+
+ if($('orderMessage')){
+  $('orderMessage').textContent=
+   'Select your printer in the print window.';
+ }
+
+ try{
+
+  window.print();
+
+ }catch(e){
+
+  if($('orderMessage')){
+   $('orderMessage').textContent=
+    'Printing is not available in this browser.';
+  }
+
+ }
+
 }
 
 function viewOrder(id){
@@ -794,15 +1103,18 @@ function viewOrder(id){
 
    ${paymentMethod(order)}<br>
 
-   ${order.paid
-    ?"PAYMENT RECEIVED"
-    :"AMOUNT TO COLLECT: "+money(t.total)}
+   ${pendingPayments.has(order.id)
+    ?"SAVING PAYMENT..."
+    :order.paid
+     ?"PAYMENT RECEIVED"
+     :"AMOUNT TO COLLECT: "+money(t.total)}
 
   </div>
 
   ${!order.paid?`
 
    <button class="complete"
+    ${pendingPayments.has(order.id)?"disabled":""}
     onclick="markPaid(${order.id})">
 
     CONFIRM PAYMENT RECEIVED
@@ -818,6 +1130,15 @@ function viewOrder(id){
    ${actionName(order)}
 
   </button>
+
+  <button class="printbutton"
+   onclick="printOrder(${order.id})">
+
+   PRINT / REPRINT ORDER
+
+  </button>
+
+  <p id="orderMessage" role="status"></p>
 
   <button onclick="closeOrder()">CLOSE ORDER</button>
 
@@ -913,7 +1234,9 @@ function render(){
 
      <button onclick="viewOrder(${order.id})">
 
-      ${order.paid?"PAID":"DUE"} ${money(t.total)}
+      ${pendingPayments.has(order.id)
+       ?"SAVING"
+       :order.paid?"PAID":"DUE"} ${money(t.total)}
       • FULL ORDER
 
      </button>
@@ -1010,11 +1333,15 @@ function fullScreen(){
  }else if(document.documentElement.requestFullscreen){
 
   document.documentElement.requestFullscreen()
-   .catch(()=>alert("Full screen unavailable."));
+   .catch(()=>{
+    $('connection').textContent=
+     'Use player full-screen option';
+   });
 
  }else{
 
-  alert("Use the player's full-screen option.");
+  $('connection').textContent=
+   'Use player full-screen option';
 
  }
 
@@ -1048,6 +1375,17 @@ document.addEventListener("keydown",event=>{
 
  if(event.key==="Escape" && !$("yesPayment")?.disabled)
   closeOrder();
+
+});
+
+window.addEventListener("afterprint",()=>{
+
+ $('printReceipt').innerHTML='';
+
+ if($('orderMessage')){
+  $('orderMessage').textContent=
+   'Print window closed. Select PRINT / REPRINT ORDER if another copy is needed.';
+ }
 
 });
 
@@ -1087,7 +1425,10 @@ $('loginForm').onsubmit=async e=>{
 
 function signOutStaff(){
 
- signOut(auth).catch(e=>alert(e.code));
+ signOut(auth).catch(e=>{
+  $('connection').textContent=
+   'Sign-out error: '+e.code;
+ });
 
 }
 
@@ -1101,7 +1442,8 @@ Object.assign(window,{
  closeOrder,
  markPaid,
  savePayment,
- advance
+ advance,
+ printOrder
 
 });
 
@@ -1116,6 +1458,12 @@ onAuthStateChanged(auth,user=>{
  seen=null;
  orders=[];
  completed=0;
+ connected=false;
+
+ pendingPayments.clear();
+ pendingStatus.clear();
+
+ $('printReceipt').innerHTML='';
 
  closeOrder();
  render();
@@ -1144,8 +1492,10 @@ onAuthStateChanged(auth,user=>{
  ref(db,'.info/connected'),
  snap=>{
 
+ connected=snap.val()===true;
+
  $('connection').textContent=
- snap.val()
+ connected
  ?'Connected'
  :'OFFLINE — check network';
 
@@ -1231,7 +1581,9 @@ onAuthStateChanged(auth,user=>{
  'Out for Delivery'
  ].indexOf(o.status),
 
- paid:o.paid===true
+ paid:o.paid===true,
+
+ demo:o.demo===true
 
  };
 
@@ -1244,6 +1596,8 @@ onAuthStateChanged(auth,user=>{
  $('connection').textContent='ORDER ACCESS ERROR';
 
  orders=[];
+
+ $('printReceipt').innerHTML='';
 
  closeOrder();
 
