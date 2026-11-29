@@ -11,19 +11,17 @@ body{margin:0;background:#151515;color:#fff;font:16px Arial,sans-serif}
 header{background:#090909;border-bottom:4px solid #d71920;padding:18px}
 header h1{margin:0;font-size:23px}
 main{max-width:850px;margin:auto;padding:18px}
-.panel{background:#fff;color:#222;padding:18px;border-radius:12px;margin:14px 0}
+.panel{background:white;color:#222;padding:18px;border-radius:12px;margin:14px 0}
 button,input{font:inherit;padding:12px;border-radius:8px}
 button{border:0;background:#bd1720;color:white;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.5}
 input{width:100%;border:1px solid #aaa}
 label{display:block;margin:10px 0}
-.muted{color:#666}
-.notice{background:#483e17;color:#fff;padding:12px;border-radius:8px}
-.row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.notice{background:#483e17;padding:12px;border-radius:8px}
+.hidden{display:none}
+.order{border:1px solid #ddd;border-radius:9px;padding:14px;margin:12px 0}
 .error{color:#a10000}
 .ok{color:#13753a}
-.hidden{display:none}
-small{display:block}
 </style>
 </head>
 <body>
@@ -32,118 +30,241 @@ small{display:block}
 <div>Driver Delivery Portal · TEST MODE</div>
 </header>
 <main>
-<div class="notice">
-Testing only. Use fictional customer details.
-Live deliveries are disabled until secure delivery
-dispatch and database rules are configured and tested.
-</div>
+<div class="notice">Testing only — use fictional customer details. Do not process real deliveries until the system is tested and reviewed.</div>
 <section class="panel" id="loginPanel">
 <h2>Driver sign-in</h2>
-<label>Email
-<input id="email" type="email" autocomplete="username">
-</label>
-<label>Password
-<input id="password" type="password" autocomplete="current-password">
-</label>
+<label>Email<input id="email" type="email"></label>
+<label>Password<input id="password" type="password"></label>
 <button id="login">Sign in</button>
-<p id="loginMessage" role="status"></p>
+<p id="loginMessage"></p>
 </section>
 <section class="panel hidden" id="driverPanel">
-<div class="row">
-<div>
-<h2 id="driverTitle">Deliveries</h2>
-<small id="driverEmail" class="muted"></small>
-</div>
+<h2>Driver 1</h2>
+<p id="driverEmail"></p>
 <button id="logout">Sign out</button>
-</div>
-<p id="status" role="status"></p>
+<p id="status"></p>
 <h3>Available to claim</h3>
-<div id="available">
-<p class="muted">Delivery dispatch not yet connected.</p>
-</div>
+<div id="available"></div>
 <h3>My deliveries</h3>
-<div id="mine">
-<p class="muted">No deliveries assigned.</p>
-</div>
+<div id="mine"></div>
 </section>
 </main>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-import {getDatabase,ref,get} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+import {getDatabase,ref,onValue,get,runTransaction,update} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 
 const app=initializeApp({
  apiKey:'AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w',
  authDomain:'vmm-bridgewater-pizza.firebaseapp.com',
  databaseURL:'https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com',
  projectId:'vmm-bridgewater-pizza',
- storageBucket:'vmm-bridgewater-pizza.firebasestorage.app',
- messagingSenderId:'577276506621',
  appId:'1:577276506621:web:44a06827b7baa166ab6994'
 });
 
 const auth=getAuth(app);
 const db=getDatabase(app);
 const $=id=>document.getElementById(id);
-const DRIVER_1_UID='hBhAwB146DMzGWD1npjDWScU8Z73';
+const UID='hBhAwB146DMzGWD1npjDWScU8Z73';
+
+let stop=null,stopOrders=[],queue={},mine={},busy=false,session=0;
+
+function say(t,err=false){
+ $('status').textContent=t;
+ $('status').className=err?'error':'ok';
+}
+function money(v){
+ return '$'+(Number(v||0)/100).toFixed(2);
+}
+function line(card,text){
+ const p=document.createElement('p');
+ p.textContent=text;
+ card.append(p);
+}
+function button(card,text,fn){
+ const b=document.createElement('button');
+ b.textContent=text;
+ b.disabled=busy;
+ b.onclick=fn;
+ card.append(b);
+}
+function render(){
+ const a=$('available'),m=$('mine');
+ a.replaceChildren();
+ m.replaceChildren();
+ let ac=0,mc=0;
+
+ for(const [id,q] of Object.entries(queue)){
+  if(!q||typeof q!=='object'||q.orderId!==id)continue;
+
+  if(q.state==='Ready'&&!q.driverUid){
+   ac++;
+   const c=document.createElement('div');
+   c.className='order';
+   line(c,'Ready delivery #'+id.slice(0,8).toUpperCase());
+   button(c,'Claim delivery',()=>claim(id));
+   a.append(c);
+  }
+
+  if(q.driverUid===UID){
+   mc++;
+   const o=mine[id],c=document.createElement('div');
+   c.className='order';
+   line(c,'Order #'+id.slice(0,8).toUpperCase());
+
+   if(o){
+    line(c,'Status: '+o.status);
+    line(c,'Customer: '+(o.customer?.name||''));
+    line(c,'Address: '+(o.customer?.address||''));
+    line(c,'Phone: '+(o.customer?.phone||''));
+    line(c,'Amount: '+money(o.total));
+    line(c,'Payment: '+(o.paymentStatus||''));
+
+    if(o.status==='Out for Delivery'){
+     button(c,'Delivered · Cash received',()=>complete(id,'Cash'));
+     button(c,'Delivered · Card received',()=>complete(id,'Card'));
+     button(c,'Delivered · Unpaid',()=>complete(id,'Unpaid'));
+    }
+   }else{
+    line(c,'Loading delivery details…');
+   }
+   m.append(c);
+  }
+ }
+ if(!ac)line(a,'No deliveries available.');
+ if(!mc)line(m,'No deliveries assigned.');
+}
+
+async function claim(id){
+ if(busy||auth.currentUser?.uid!==UID)return;
+ busy=true;
+ render();
+ try{
+  const r=await runTransaction(
+   ref(db,'deliveryQueue/'+id),
+   q=>{
+    if(!q||q.orderId!==id||q.state!=='Ready'||q.driverUid)return;
+    return {...q,state:'Claimed',driverUid:UID};
+   },
+   {applyLocally:false}
+  );
+  say(
+   r.committed?'Delivery claimed.':'Another driver already claimed this order.',
+   !r.committed
+  );
+  if(r.committed){
+   await update(ref(db,'orders/'+id),{
+    status:'Out for Delivery',
+    updatedAt:new Date().toISOString()
+   });
+  }
+ }catch(e){
+  console.error(e);
+  say('Claim failed: '+(e.code||e.message),true);
+ }finally{
+  busy=false;
+  render();
+ }
+}
+
+async function complete(id,method){
+ if(busy||auth.currentUser?.uid!==UID)return;
+ if(!confirm('Confirm delivered: '+method+'?'))return;
+ busy=true;
+ render();
+ try{
+  const paid=method!=='Unpaid';
+  await update(ref(db,'orders/'+id),{
+   status:'Completed',
+   ...(paid?{paid:true}:{}),
+   paymentStatus:paid?'Payment received':'Payment outstanding',
+   paymentMethod:method,
+   updatedAt:new Date().toISOString()
+  });
+  say('Delivery saved.');
+ }catch(e){
+  console.error(e);
+  say('Unable to save delivery: '+(e.code||e.message),true);
+ }finally{
+  busy=false;
+  render();
+ }
+}
 
 $('login').onclick=async()=>{
  try{
   $('loginMessage').textContent='Signing in…';
   await signInWithEmailAndPassword(
-   auth,
-   $('email').value.trim(),
-   $('password').value
+   auth,$('email').value.trim(),$('password').value
   );
   $('loginMessage').textContent='';
   $('password').value='';
  }catch(e){
-  $('loginMessage').textContent=
-   'Sign-in failed. Check your driver account credentials.';
+  $('loginMessage').textContent='Sign-in failed. Check credentials.';
  }
 };
 
 $('logout').onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth,async user=>{
- $('loginPanel').classList.toggle('hidden',!!user);
- $('driverPanel').classList.toggle('hidden',!user);
- if(!user)return;
+onAuthStateChanged(auth,async u=>{
+ session++;
+ const token=session;
+ if(stop)stop();
+ stop=null;
+ stopOrders.forEach(f=>f());
+ stopOrders=[];
+ queue={};
+ mine={};
+ $('loginPanel').classList.toggle('hidden',!!u);
+ $('driverPanel').classList.toggle('hidden',!u);
+ if(!u)return;
 
- $('driverEmail').textContent=user.email||'';
- $('status').textContent='Checking Driver 1 access…';
- $('status').className='';
-
- if(user.uid!==DRIVER_1_UID){
-  $('status').textContent=
-   'This test portal is currently enabled for Driver 1 only.';
-  $('status').className='error';
+ $('driverEmail').textContent=u.email||'';
+ if(u.uid!==UID){
+  say('Driver 1 only.',true);
   return;
  }
+ say('Checking driver permissions…');
 
  try{
-  const snap=await get(ref(db,'drivers/'+user.uid));
-  if(auth.currentUser?.uid!==user.uid)return;
-
-  if(!snap.exists()||snap.child('active').val()!==true){
-   $('status').textContent=
-    'Driver record is not active or database permission is not configured.';
-   $('status').className='error';
+  const d=await get(ref(db,'drivers/'+UID));
+  if(token!==session)return;
+  if(d.child('active').val()!==true){
+   say('Driver is not active.',true);
    return;
   }
 
-  $('driverTitle').textContent=
-   snap.child('name').val()||'Driver 1';
+  stop=onValue(
+   ref(db,'deliveryQueue'),
+   snap=>{
+    if(token!==session)return;
+    queue=snap.val()||{};
+    if(typeof queue!=='object')queue={};
 
-  $('status').textContent=
-   'Driver 1 verified. Secure delivery dispatch is not connected yet; no orders can be claimed.';
-  $('status').className='ok';
+    stopOrders.forEach(f=>f());
+    stopOrders=[];
+    mine={};
 
+    for(const [id,q] of Object.entries(queue)){
+     if(q?.driverUid===UID){
+      stopOrders.push(onValue(
+       ref(db,'orders/'+id),
+       s=>{
+        if(token!==session)return;
+        mine[id]=s.val();
+        render();
+       },
+       e=>say('Order details unavailable: '+e.code,true)
+      ));
+     }
+    }
+    say('Connected to delivery queue.');
+    render();
+   },
+   e=>say('Queue access denied: '+e.code,true)
+  );
  }catch(e){
-  if(auth.currentUser?.uid!==user.uid)return;
-  $('status').textContent=
-   'Signed in. Driver database permission has not been configured yet.';
-  $('status').className='error';
+  say('Driver verification failed: '+(e.code||e.message),true);
  }
 });
 </script>
