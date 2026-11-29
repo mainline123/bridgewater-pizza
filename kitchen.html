@@ -1,0 +1,469 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridgewater Pizza Kitchen</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#141414;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+.app{
+ height:100dvh;
+ display:flex;
+ flex-direction:column;
+ padding:1.2vh;
+ gap:1vh;
+}
+header{
+ text-align:center;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:15px;
+}
+header img{
+ width:7vh;
+ height:7vh;
+ object-fit:contain;
+}
+h1{
+ font-size:clamp(20px,3vh,42px);
+ margin:0;
+}
+.subtitle{
+ color:#aaa;
+ font-size:1.5vh;
+ letter-spacing:2px;
+}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(4,1fr);
+ gap:8px;
+}
+.stat{
+ background:#292929;
+ text-align:center;
+ border-radius:8px;
+ padding:8px;
+ font-size:1.5vh;
+}
+.stat strong{
+ display:block;
+ font-size:2.8vh;
+}
+.red{color:#ff5151}
+.amber{color:#ffc044}
+.green{color:#62e895}
+#orders{
+ flex:1;
+ min-height:0;
+ display:grid;
+ grid-template-rows:repeat(5,minmax(0,1fr));
+ gap:1vh;
+}
+.ticket{
+ background:#fff;
+ color:#111;
+ border-radius:9px;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+}
+.tickethead{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ background:#c71922;
+ color:white;
+ padding:.65vh 12px;
+ font-weight:bold;
+ font-size:clamp(13px,2vh,28px);
+}
+.preparing .tickethead{
+ background:#a66c00;
+}
+.ready .tickethead{
+ background:#167b3e;
+}
+.ticketbody{
+ flex:1;
+ min-height:0;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:.6vh 12px;
+}
+.food{
+ flex:1;
+ min-width:0;
+ max-height:100%;
+ overflow:auto;
+ font-size:clamp(13px,1.85vh,26px);
+ font-weight:bold;
+ line-height:1.25;
+}
+.note{
+ color:#c00000;
+ font-size:.85em;
+ margin-top:4px;
+}
+.action{
+ width:27%;
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ text-align:center;
+}
+.elapsed{
+ font-size:1.4vh;
+ color:#555;
+}
+button{
+ border:0;
+ border-radius:7px;
+ background:#383838;
+ color:white;
+ font-weight:bold;
+ padding:10px;
+ cursor:pointer;
+ font-size:clamp(12px,1.5vh,22px);
+}
+button:hover{
+ filter:brightness(1.2);
+}
+.accept{background:#c71922}
+.prepare{background:#a66c00}
+.complete{background:#167b3e}
+.empty{
+ border:2px dashed #414141;
+ border-radius:9px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#888;
+ font-size:2vh;
+}
+.controls{
+ display:flex;
+ gap:8px;
+ justify-content:center;
+ flex-wrap:wrap;
+}
+footer{
+ text-align:center;
+ font-size:1.2vh;
+ color:#aaa;
+}
+#clock{
+ color:#ddd;
+ font-size:1.6vh;
+ text-align:center;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <img src="logo.jpg" alt=""
+ onerror="this.style.display='none'">
+ <div>
+  <h1>BRIDGEWATER PIZZA</h1>
+  <div class="subtitle">KITCHEN ORDER DISPLAY</div>
+ </div>
+</header>
+
+<div id="clock"></div>
+
+<div class="stats">
+ <div class="stat red">
+  <strong id="newCount">0</strong>NEW
+ </div>
+ <div class="stat amber">
+  <strong id="prepCount">0</strong>PREPARING
+ </div>
+ <div class="stat green">
+  <strong id="readyCount">0</strong>READY
+ </div>
+ <div class="stat">
+  <strong id="waitingCount">0</strong>WAITING
+ </div>
+</div>
+
+<div id="orders"></div>
+
+<div class="controls">
+ <button onclick="addOrder()">+ Test Order</button>
+ <button id="soundButton" onclick="enableSound()">
+  Enable Sound
+ </button>
+ <button onclick="fullScreen()">Full Screen</button>
+ <button onclick="resetDemo()">Reset</button>
+</div>
+
+<footer>
+ DEMONSTRATION ONLY •
+ <span id="completedCount">0</span> completed
+ <br>
+ Powered by Virtual Media Masters
+</footer>
+
+</div>
+
+<script>
+let orders=[];
+let completed=0;
+let nextId=1001;
+let audio=null;
+
+const samples=[
+ {
+  type:"PICKUP",
+  items:[
+   "1 × Large Pepperoni Pizza",
+   "1 × Medium Garlic Fingers",
+   "1 × 2L Pepsi"
+  ],
+  note:"Extra crispy"
+ },
+ {
+  type:"DELIVERY",
+  items:[
+   "2 × Large Classic Pizzas",
+   "1 × Large Garlic Fingers"
+  ],
+  note:"No onions"
+ },
+ {
+  type:"PICKUP",
+  items:[
+   "1 × Large Donair",
+   "1 × Large Poutine"
+  ],
+  note:"Extra donair sauce"
+ },
+ {
+  type:"PICKUP",
+  items:[
+   "1 × XL Meat Lovers Pizza",
+   "1 × 2L Pepsi"
+  ],
+  note:""
+ },
+ {
+  type:"DELIVERY",
+  items:[
+   "2 × Medium Classic Pizzas",
+   "1 × Medium Garlic Fingers"
+  ],
+  note:""
+ }
+];
+
+function enableSound(){
+ const Audio=window.AudioContext ||
+ window.webkitAudioContext;
+
+ if(!Audio){
+  alert("Audio is not supported on this device.");
+  return;
+ }
+
+ if(!audio)audio=new Audio();
+
+ audio.resume().then(()=>{
+  document.getElementById("soundButton")
+  .textContent="Sound Enabled";
+  beep();
+ }).catch(()=>{
+  alert("Unable to enable audio.");
+ });
+}
+
+function beep(){
+ if(!audio || audio.state!=="running")return;
+
+ [660,880,660].forEach((freq,i)=>{
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+  const start=audio.currentTime+i*.25;
+
+  osc.frequency.value=freq;
+  gain.gain.value=.12;
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start(start);
+  osc.stop(start+.18);
+ });
+}
+
+function addOrder(playSound=true){
+ const sample=samples[(nextId-1001)%samples.length];
+
+ orders.push({
+  id:nextId++,
+  type:sample.type,
+  items:[...sample.items],
+  note:sample.note,
+  created:Date.now(),
+  status:0
+ });
+
+ if(playSound)beep();
+ render();
+}
+
+function advance(id){
+ const order=orders.find(o=>o.id===id);
+ if(!order)return;
+
+ order.status++;
+
+ if(order.status===3){
+  completed++;
+  orders=orders.filter(o=>o.id!==id);
+ }
+
+ render();
+}
+
+function elapsed(created){
+ const seconds=Math.max(
+  0,Math.floor((Date.now()-created)/1000)
+ );
+ return Math.floor(seconds/60)+":"+
+ String(seconds%60).padStart(2,"0");
+}
+
+function render(){
+ const container=document.getElementById("orders");
+
+ container.innerHTML="";
+
+ const visible=orders.slice(0,5);
+
+ visible.forEach(order=>{
+  const ticket=document.createElement("div");
+
+  ticket.className="ticket "+
+   ["new","preparing","ready"][order.status];
+
+  const time=new Date(order.created)
+   .toLocaleTimeString("en-CA",{
+    hour:"numeric",
+    minute:"2-digit",
+    timeZone:"America/Halifax"
+   });
+
+  ticket.innerHTML=`
+   <div class="tickethead">
+    <span>#${order.id} — ${order.type}</span>
+    <span>${time}</span>
+   </div>
+
+   <div class="ticketbody">
+    <div class="food">
+     ${order.items.map(item=>
+      `<div>${item}</div>`).join("")}
+     ${order.note?
+      `<div class="note">${order.note}</div>`:""}
+    </div>
+
+    <div class="action">
+     <div class="elapsed"
+      data-created="${order.created}">
+      ${elapsed(order.created)}
+     </div>
+
+     <button
+      class="${["accept","prepare","complete"][order.status]}"
+      onclick="advance(${order.id})">
+      ${["ACCEPT","MARK READY","COMPLETE"][order.status]}
+     </button>
+    </div>
+   </div>
+  `;
+
+  container.appendChild(ticket);
+ });
+
+ for(let i=visible.length;i<5;i++){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="WAITING FOR ORDER";
+  container.appendChild(empty);
+ }
+
+ document.getElementById("newCount").textContent=
+  orders.filter(o=>o.status===0).length;
+
+ document.getElementById("prepCount").textContent=
+  orders.filter(o=>o.status===1).length;
+
+ document.getElementById("readyCount").textContent=
+  orders.filter(o=>o.status===2).length;
+
+ document.getElementById("waitingCount").textContent=
+  Math.max(0,orders.length-5);
+
+ document.getElementById("completedCount").textContent=
+  completed;
+}
+
+function fullScreen(){
+ if(document.fullscreenElement){
+  document.exitFullscreen();
+ }else if(document.documentElement.requestFullscreen){
+  document.documentElement.requestFullscreen()
+   .catch(()=>alert("Full screen is unavailable."));
+ }else{
+  alert("Use your browser's full-screen option.");
+ }
+}
+
+function resetDemo(){
+ orders=[];
+ completed=0;
+ nextId=1001;
+
+ for(let i=0;i<5;i++)addOrder(false);
+
+ render();
+}
+
+function updateClock(){
+ document.getElementById("clock").textContent=
+  new Date().toLocaleString("en-CA",{
+   weekday:"long",
+   month:"long",
+   day:"numeric",
+   hour:"numeric",
+   minute:"2-digit",
+   second:"2-digit",
+   timeZone:"America/Halifax"
+  });
+
+ document.querySelectorAll("[data-created]")
+ .forEach(el=>{
+  el.textContent=elapsed(Number(el.dataset.created));
+ });
+}
+
+setInterval(updateClock,1000);
+
+resetDemo();
+updateClock();
+</script>
+
+</body>
+</html>
