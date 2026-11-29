@@ -3,1628 +3,673 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bridgewater Pizza Kitchen V6.2</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridgewater Pizza Kitchen</title>
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#141414;
- color:white;
- font-family:Arial,sans-serif;
-}
-
-.app{
- height:100vh;
- height:100dvh;
- display:flex;
- flex-direction:column;
- padding:8px;
- gap:6px;
-}
-
-header{
- display:flex;
- align-items:center;
- justify-content:center;
- gap:12px;
-}
-
-header img{
- height:4vh;
- width:4vh;
- object-fit:contain;
-}
-
-h1{margin:0;font-size:2.3vh}
-
-.subtitle{
- text-align:center;
- color:#bbb;
- font-size:1.1vh;
-}
-
-#clock{
- text-align:center;
- color:#ddd;
- font-size:1.1vh;
-}
-
-.stats{
- display:grid;
- grid-template-columns:repeat(5,1fr);
- gap:5px;
-}
-
-.stat{
- background:#292929;
- border-radius:5px;
- padding:4px;
- text-align:center;
- font-size:1.05vh;
-}
-
-.stat strong{
- display:block;
- font-size:1.8vh;
-}
-
-.red{color:#ff5151}
-.amber{color:#ffc044}
-.green{color:#62e895}
-.blue{color:#69baff}
-
-#orders{
- flex:1;
- min-height:0;
- display:grid;
- grid-template-rows:repeat(5,minmax(0,1fr));
- gap:6px;
-}
-
-.ticket{
- background:white;
- color:#111;
- border-radius:6px;
- overflow:hidden;
- display:flex;
- flex-direction:column;
-}
-
-.tickethead{
- background:#c71922;
- color:white;
- display:flex;
- justify-content:space-between;
- align-items:center;
- padding:4px 10px;
- font-size:1.55vh;
- font-weight:bold;
- flex-shrink:0;
-}
-
+body{margin:0;background:#141414;color:white;font-family:Arial,sans-serif}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:8px;gap:7px}
+header{text-align:center}
+h1{font-size:2.4vh;margin:3px}
+.subtitle,footer,#clock{text-align:center;color:#bbb;font-size:1.3vh}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.stat{background:#292929;border-radius:5px;text-align:center;padding:7px;font-size:1.2vh}
+.stat strong{display:block;font-size:2vh}
+.red{color:#ff5151}.amber{color:#ffc044}.green{color:#62e895}.blue{color:#69baff}
+#orders{flex:1;min-height:0;display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:6px}
+.ticket{background:white;color:#111;border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.tickethead{background:#c71922;color:white;padding:5px 10px;font-size:1.5vh;font-weight:bold;display:flex;justify-content:space-between}
 .preparing .tickethead{background:#a66c00}
 .ready .tickethead{background:#167b3e}
 .out .tickethead{background:#185ca5}
-
-.customer{
- background:#eee;
- padding:3px 8px;
- font-size:1.15vh;
- font-weight:bold;
- white-space:nowrap;
- overflow:hidden;
- text-overflow:ellipsis;
- flex-shrink:0;
- cursor:pointer;
-}
-
-.ticketbody{
- flex:1;
- min-height:0;
- display:flex;
- flex-direction:column;
- padding:4px 8px;
- gap:3px;
-}
-
-.food{
- flex:1;
- min-height:0;
- display:grid;
- grid-template-columns:1fr 1fr;
- grid-auto-rows:min-content;
- column-gap:10px;
- row-gap:2px;
- align-content:start;
- overflow:auto;
- font-size:1.45vh;
- line-height:1.12;
- font-weight:bold;
-}
-
-.fooditem{
- min-width:0;
- overflow-wrap:anywhere;
-}
-
-.note{
- flex-shrink:0;
- background:#ffe9e9;
- color:#b50000;
- font-size:1.3vh;
- font-weight:bold;
- padding:3px 6px;
- border-radius:3px;
- white-space:nowrap;
- overflow:hidden;
- text-overflow:ellipsis;
- cursor:pointer;
-}
-
-.more{
- color:#b50000;
- grid-column:1/-1;
-}
-
-.action{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:6px;
- flex-shrink:0;
-}
-
-button{
- border:0;
- border-radius:5px;
- background:#383838;
- color:white;
- font-weight:bold;
- padding:5px;
- cursor:pointer;
- font-size:1.25vh;
-}
-
-button:hover{filter:brightness(1.25)}
-
-button:disabled{
- opacity:.45;
- cursor:not-allowed;
-}
-
+.customer{background:#eee;padding:5px 8px;font-size:1.3vh;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.ticketbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:5px 8px;gap:5px}
+.food{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:4px;font-size:1.4vh;font-weight:bold}
+.note{background:#ffe9e9;color:#a10000;padding:5px;border-radius:4px;font-size:1.2vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.action{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{border:0;border-radius:5px;background:#383838;color:white;font-weight:bold;padding:8px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
 .accept{background:#c71922}
 .prepare{background:#a66c00}
 .complete{background:#167b3e}
-.dispatch{background:#185ca5}
-.printbutton{background:#185ca5}
-
-.empty{
- border:2px dashed #444;
- border-radius:6px;
- display:flex;
- align-items:center;
- justify-content:center;
- color:#999;
- font-size:1.6vh;
-}
-
-.controls{
- display:flex;
- justify-content:center;
- gap:6px;
-}
-
+.dispatch,.printbutton{background:#185ca5}
+.empty{border:2px dashed #444;border-radius:6px;display:grid;place-items:center;color:#999;font-size:1.5vh}
+.controls{display:flex;justify-content:center;gap:8px}
 .controls button{flex:1}
-
-footer{
- text-align:center;
- font-size:1vh;
- color:#aaa;
-}
-
-#overlay{
- display:none;
- position:fixed;
- inset:0;
- background:rgba(0,0,0,.92);
- z-index:100;
- align-items:center;
- justify-content:center;
- padding:4vw;
-}
-
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;align-items:center;justify-content:center;padding:20px}
 #overlay.open{display:flex}
-
-.fullticket{
- background:white;
- color:#111;
- width:100%;
- max-height:94vh;
- overflow:auto;
- padding:20px;
- border-radius:12px;
- font-size:1.8vh;
-}
-
-.fullticket h2{
- margin:0 0 10px;
- font-size:2.7vh;
-}
-
-.fullticket h3{
- font-size:2vh;
- margin:12px 0 5px;
-}
-
-.fullticket .fooditem{
- padding:6px 0;
- border-bottom:1px solid #ddd;
- font-size:1.9vh;
-}
-
-.fullticket .note{
- font-size:1.8vh;
- white-space:normal;
- overflow:visible;
- margin-top:10px;
- padding:10px;
-}
-
-.fullticket button{
- width:100%;
- padding:12px;
- margin-top:10px;
- font-size:1.8vh;
-}
-
-.details{
- background:#eee;
- padding:12px;
- border-radius:6px;
- line-height:1.5;
-}
-
-.delivery{
- background:#e6f0ff;
- border-left:5px solid #185ca5;
- padding:12px;
- margin-top:8px;
-}
-
-.moneyrow{
- display:flex;
- justify-content:space-between;
- gap:10px;
- padding:5px 0;
-}
-
-.total{
- border-top:2px solid #222;
- font-size:2.5vh;
- font-weight:bold;
-}
-
-.payment{
- background:#fff1cc;
- padding:10px;
- font-weight:bold;
- margin-top:8px;
-}
-
-.paid{
- background:#d9f7e3;
- color:#167b3e;
-}
-
-.free{
- color:#167b3e;
- font-weight:bold;
-}
-
-#paymentMessage,#orderMessage{
- color:#b50000;
- font-weight:bold;
- white-space:normal;
-}
-
-#printReceipt{
- display:none;
-}
-
-.receipt-center{
- text-align:center;
-}
-
-.receipt-line{
- border-top:1px dashed black;
- margin:8px 0;
-}
-
-.receipt-row{
- display:flex;
- justify-content:space-between;
- align-items:flex-start;
- gap:8px;
- margin:5px 0;
-}
-
-.receipt-row span:first-child{
- flex:1;
- overflow-wrap:anywhere;
-}
-
-.receipt-row span:last-child{
- white-space:nowrap;
-}
-
-.receipt-total{
- font-size:15pt;
- font-weight:bold;
-}
-
-.receipt-note{
- font-weight:bold;
- overflow-wrap:anywhere;
-}
-
+.fullticket{background:white;color:#111;width:min(750px,100%);max-height:94vh;overflow:auto;padding:20px;border-radius:10px;font-size:17px}
+.fullticket h2{margin-top:0}
+.fullticket button{width:100%;padding:12px;margin-top:8px;font-size:16px}
+.details{background:#eee;padding:12px;border-radius:5px}
+.delivery{background:#e6f0ff;border-left:5px solid #185ca5;padding:12px;margin-top:10px}
+.moneyrow{display:flex;justify-content:space-between;gap:10px;padding:6px 0}
+.total{border-top:2px solid #222;font-weight:bold;font-size:21px}
+.payment{background:#fff1cc;padding:12px;margin-top:10px;font-weight:bold}
+.paid{background:#d9f7e3;color:#167b3e}
+#orderMessage{color:#a10000;font-weight:bold}
+#printReceipt{display:none}
 @media print{
-
- @page{
-  margin:4mm;
- }
-
- html,body{
-  margin:0!important;
-  padding:0!important;
-  background:white!important;
-  color:black!important;
-  height:auto!important;
-  overflow:visible!important;
- }
-
- .app,#login,#overlay{
-  display:none!important;
- }
-
- #printReceipt{
-  display:block!important;
-  width:72mm;
-  max-width:100%;
-  margin:0;
-  padding:0;
-  background:white;
-  color:black;
-  font-family:Arial,sans-serif;
-  font-size:10pt;
-  line-height:1.35;
- }
-
- #printReceipt h2{
-  font-size:15pt;
-  margin:4px 0;
- }
-
- #printReceipt h3{
-  font-size:12pt;
-  margin:5px 0;
- }
-
- #printReceipt p{
-  margin:5px 0;
- }
-
- .receipt-row{
-  break-inside:avoid;
- }
-
+ @page{margin:4mm}
+ body{background:white;color:black}
+ .app,#login,#overlay{display:none!important}
+ #printReceipt{display:block!important;width:72mm;font:10pt Arial,sans-serif;color:black}
+ .receipt-row{display:flex;justify-content:space-between;gap:10px;margin:6px 0}
+ .receipt-line{border-top:1px dashed black;margin:9px 0}
+ .receipt-center{text-align:center}
 }
 </style>
 </head>
-
 <body>
 
-<div id="login" style="position:fixed;inset:0;z-index:200;background:#141414;display:grid;place-items:center">
-
-<form id="loginForm" style="width:min(90%,450px);font-size:20px">
-
+<div id="login" style="position:fixed;inset:0;background:#141414;z-index:200;display:grid;place-items:center">
+<form id="loginForm" style="width:min(90%,450px)">
 <h2>Kitchen staff login</h2>
-
-<input id="email"
-type="email"
-autocomplete="username"
-value="kitchen@bridgewaterpizza.ca"
-required
+<input id="email" type="email" value="kitchen@bridgewaterpizza.ca" required
 style="width:100%;padding:12px;margin:8px 0">
-
-<input id="password"
-type="password"
-autocomplete="current-password"
-placeholder="Password"
-required
+<input id="password" type="password" placeholder="Password" required
 style="width:100%;padding:12px;margin:8px 0">
-
-<button style="width:100%;font-size:20px;padding:12px">
-Sign in
-</button>
-
-<p id="loginError" role="status"></p>
-
+<button style="width:100%;padding:12px">Sign in</button>
+<p id="loginError"></p>
 </form>
 </div>
 
 <div class="app">
-
 <header>
- <img src="logo.jpg" alt=""
- onerror="this.style.display='none'">
-
- <div>
-  <h1>BRIDGEWATER PIZZA</h1>
-  <div class="subtitle">KITCHEN ORDER DISPLAY</div>
- </div>
+<h1>BRIDGEWATER PIZZA</h1>
+<div class="subtitle">KITCHEN ORDER DISPLAY</div>
 </header>
-
 <div id="clock"></div>
-
 <div class="stats">
-
- <div class="stat red">
-  <strong id="newCount">0</strong>NEW
- </div>
-
- <div class="stat amber">
-  <strong id="prepCount">0</strong>PREPARING
- </div>
-
- <div class="stat green">
-  <strong id="readyCount">0</strong>READY
- </div>
-
- <div class="stat blue"
- onclick="viewDeliveries()"
- style="cursor:pointer">
-  <strong id="outCount">0</strong>ON ROAD
- </div>
-
- <div class="stat">
-  <strong id="waitingCount">0</strong>WAITING
- </div>
-
+<div class="stat red"><strong id="newCount">0</strong>NEW</div>
+<div class="stat amber"><strong id="prepCount">0</strong>PREPARING</div>
+<div class="stat green"><strong id="readyCount">0</strong>READY</div>
+<div class="stat blue" onclick="viewDeliveries()" style="cursor:pointer"><strong id="outCount">0</strong>ON ROAD</div>
+<div class="stat"><strong id="waitingCount">0</strong>WAITING</div>
 </div>
-
 <div id="orders"></div>
-
 <div class="controls">
-
- <button onclick="signOutStaff()">Sign out</button>
-
- <button id="soundButton" onclick="enableSound()">
-  Enable Sound
- </button>
-
- <button onclick="fullScreen()">Full Screen</button>
-
+<button onclick="signOutStaff()">Sign out</button>
+<button onclick="enableSound()" id="soundButton">Enable Sound</button>
+<button onclick="fullScreen()">Full Screen</button>
 </div>
-
 <footer>
- VERSION 6.2 • <span id="connection">Signed out</span> • FREE DELIVERY •
- <span id="completedCount">0</span> completed
- • Powered by Virtual Media Masters
+VERSION 6.3 • <span id="connection">Signed out</span> • FREE DELIVERY •
+<span id="completedCount">0</span> completed
+<br>Powered by Virtual Media Masters
 </footer>
-
 </div>
 
 <div id="overlay">
- <div class="fullticket" id="fullticket"></div>
+<div class="fullticket" id="fullticket"></div>
 </div>
-
 <div id="printReceipt"></div>
 
 <script type="module">
-
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
-
-import {
-getAuth,
-signInWithEmailAndPassword,
-onAuthStateChanged,
-signOut
-} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+import {initializeApp} from
+'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 
 import {
-getDatabase,
-ref,
-onValue,
-update
-} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+ getAuth,signInWithEmailAndPassword,
+ onAuthStateChanged,signOut
+} from
+'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+
+import {
+ getDatabase,ref,onValue,update
+} from
+'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
 
 const app=initializeApp({
-apiKey:'AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w',
-authDomain:'vmm-bridgewater-pizza.firebaseapp.com',
-databaseURL:'https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com',
-projectId:'vmm-bridgewater-pizza',
-appId:'1:577276506621:web:44a06827b7baa166ab6994'
+ apiKey:'AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w',
+ authDomain:'vmm-bridgewater-pizza.firebaseapp.com',
+ databaseURL:'https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com',
+ projectId:'vmm-bridgewater-pizza',
+ appId:'1:577276506621:web:44a06827b7baa166ab6994'
 });
 
 const auth=getAuth(app);
 const db=getDatabase(app);
+const $=id=>document.getElementById(id);
+
+const staff=[
+ '3s2ybsQfKGYxcbqPakRRNaGuQUB3',
+ 'eFyyMwbYMJMTUkP0kYKCrOi1PZk1'
+];
 
 let orders=[];
 let completed=0;
-let audio=null;
-let stop=null;
-let stopConnection=null;
-let seen=null;
 let connected=false;
+let stopOrders=null;
+let stopConnection=null;
+let audio=null;
+let seen=null;
+let seq=1000;
+const ids=new Map();
+const pending=new Set();
 const queuePending=new Set();
+const queueAttempted=new Set();
 
-const pendingPayments=new Set();
-const pendingStatus=new Set();
-
-const staff=[
-'3s2ybsQfKGYxcbqPakRRNaGuQUB3',
-'eFyyMwbYMJMTUkP0kYKCrOi1PZk1'
-];
-
-const safe=v=>String(v??'').replace(
-/[&<>"']/g,
-c=>({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[c])
-);
-
-const $=id=>document.getElementById(id);
-
-function money(cents){
- return "$"+(cents/100).toFixed(2);
+function safe(v){
+ return String(v??'').replace(/[&<>"']/g,c=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',
+  '"':'&quot;',"'":'&#39;'
+ })[c]);
 }
 
-function totals(order){
+function money(v){
+ return '$'+(Number(v||0)/100).toFixed(2);
+}
 
- const subtotal=order.items.reduce(
-  (sum,item)=>sum+item[1],0
- );
-
- const delivery=0;
+function totals(o){
+ const subtotal=o.items.reduce((s,i)=>s+i[1],0);
  const tax=Math.round(subtotal*.14);
-
- return {
-  subtotal,
-  delivery,
-  tax,
-  total:subtotal+tax
- };
+ return {subtotal,tax,total:subtotal+tax};
 }
 
-function paymentMethod(order){
- return order.type==="DELIVERY"
-  ?"PAY AT DOOR"
-  :"PAY AT STORE";
+function statusName(o){
+ return ['NEW','PREPARING','READY','OUT FOR DELIVERY'][o.status];
 }
 
-function statusName(order){
- if(order.status===0)return "NEW";
- if(order.status===1)return "PREPARING";
- if(order.status===2)return "READY";
- return "OUT FOR DELIVERY";
+function actionName(o){
+ if(o.status===0)return 'ACCEPT';
+ if(o.status===1)return 'MARK READY';
+ if(o.status===2)return o.type==='DELIVERY'
+  ?'AWAITING DRIVER':'COLLECTED';
+ return 'DELIVERED';
 }
 
-function actionName(order){
-
- if(order.status===0)return "ACCEPT";
- if(order.status===1)return "MARK READY";
-
- if(order.status===2){
-  return order.type==="DELIVERY"
-   ?"DISPATCH":"COLLECTED";
- }
-
- return "DELIVERED";
-}
-
-function actionClass(order){
- return [
- "accept",
- "prepare",
- "complete",
- "dispatch"
- ][order.status];
-}
-
-function enableSound(){
-
- const Audio=window.AudioContext ||
- window.webkitAudioContext;
-
- if(!Audio){
-  $("soundButton").textContent="Audio unavailable";
-  return;
- }
-
- if(!audio)audio=new Audio();
-
- audio.resume().then(()=>{
-
-  $("soundButton").textContent="Sound Enabled";
-  beep();
-
- }).catch(()=>{
-  $("soundButton").textContent="Sound unavailable";
- });
-
-}
-
-function beep(){
-
- if(!audio || audio.state!=="running")return;
-
- [660,880,660].forEach((freq,i)=>{
-
-  const osc=audio.createOscillator();
-  const gain=audio.createGain();
-  const start=audio.currentTime+i*.25;
-
-  osc.frequency.value=freq;
-  gain.gain.value=.12;
-
-  osc.connect(gain);
-  gain.connect(audio.destination);
-
-  osc.start(start);
-  osc.stop(start+.18);
-
- });
-
+function actionClass(o){
+ return ['accept','prepare','complete','dispatch'][o.status];
 }
 
 function blocked(o){
-
- if(pendingPayments.has(o.id))return true;
- if(pendingStatus.has(o.id))return true;
-
- return !o.paid && (
-  (o.type==='PICKUP' && o.status===2)
-  ||o.status===3
+ if(pending.has(o.id))return true;
+ if(o.type==='DELIVERY'&&o.status===2)return true;
+ return !o.paid&&(
+  (o.type==='PICKUP'&&o.status===2)||
+  o.status===3
  );
-
 }
 
-function markPaid(id){
-
- const o=orders.find(x=>x.id===id);
-
- if(!o||o.paid||pendingPayments.has(id))return;
-
- $('fullticket').innerHTML=`
-
- <h2>CONFIRM PAYMENT</h2>
-
- <div class="payment">
-  Has the customer paid ${money(totals(o).total)}?
- </div>
-
- <p id="paymentMessage" role="status"></p>
-
- <button id="yesPayment"
- class="complete"
- onclick="savePayment(${id})">
- YES — PAYMENT RECEIVED
- </button>
-
- <button id="cancelPayment"
- onclick="viewOrder(${id})">
- CANCEL
- </button>
-
- `;
-
- $('overlay').classList.add('open');
-
+function enableSound(){
+ const A=window.AudioContext||window.webkitAudioContext;
+ if(!A)return;
+ if(!audio)audio=new A();
+ audio.resume().then(()=>{
+  $('soundButton').textContent='Sound Enabled';
+  beep();
+ });
 }
 
-async function savePayment(id){
-
- const o=orders.find(x=>x.id===id);
-
- if(!o||o.paid||pendingPayments.has(id))return;
-
- const yes=$('yesPayment');
- const cancel=$('cancelPayment');
- const msg=$('paymentMessage');
-
- if(!connected){
-  msg.textContent='Offline. Check the network before confirming payment.';
-  return;
- }
-
- yes.disabled=true;
- cancel.disabled=true;
-
- pendingPayments.add(id);
- render();
-
- msg.textContent='Saving payment...';
-
- try{
-
-  await update(ref(db,'orders/'+o.key),{
-   paid:true,
-   paymentStatus:'Payment received'
-  });
-
-  pendingPayments.delete(id);
-  render();
-
-  if(auth.currentUser && staff.includes(auth.currentUser.uid)){
-   viewOrder(id);
-  }
-
- }catch(e){
-
-  pendingPayments.delete(id);
-  render();
-
-  msg.textContent=
-   'Payment not saved: '+(e.code||e.message);
-
-  yes.disabled=false;
-  cancel.disabled=false;
-
- }
-
+function beep(){
+ if(!audio||audio.state!=='running')return;
+ [660,880,660].forEach((f,i)=>{
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+  osc.frequency.value=f;
+  gain.gain.value=.12;
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  osc.start(audio.currentTime+i*.25);
+  osc.stop(audio.currentTime+i*.25+.18);
+ });
 }
 
+function updateClock(){
+ $('clock').textContent=new Date().toLocaleString('en-CA',{
+  weekday:'long',month:'long',day:'numeric',
+  hour:'numeric',minute:'2-digit',second:'2-digit',
+  timeZone:'America/Halifax'
+ });
+}
+setInterval(updateClock,1000);
+updateClock();
 
 async function publishDelivery(key){
- if(!auth.currentUser || !staff.includes(auth.currentUser.uid) || queuePending.has(key))return;
+ if(!auth.currentUser||!staff.includes(auth.currentUser.uid))return;
+ if(queuePending.has(key)||queueAttempted.has(key))return;
+
  queuePending.add(key);
+ queueAttempted.add(key);
+
  try{
   await update(ref(db,'deliveryQueue/'+key),{
    orderId:key,
    state:'Ready',
    driverUid:''
   });
- }catch(e){console.error('Delivery queue:',e)}
- finally{queuePending.delete(key)}
+  console.log('Delivery published:',key);
+ }catch(e){
+  console.error('Delivery queue:',e);
+  $('connection').textContent=
+   'DELIVERY QUEUE ERROR: '+(e.code||e.message);
+ }finally{
+  queuePending.delete(key);
+ }
 }
 
 async function advance(id){
-
  const o=orders.find(x=>x.id===id);
-
  if(!o||blocked(o))return;
-
  if(!connected){
-  viewOrder(id);
-  $('orderMessage').textContent=
-   'Offline. Check your network connection.';
+  alert('Kitchen is offline.');
   return;
  }
 
- const finishing=
- (o.type==='PICKUP'&&o.status===2)||
- o.status===3;
+ let status;
+ if(o.status===0)status='Preparing';
+ else if(o.status===1)status='Ready';
+ else if(o.status===2&&o.type==='PICKUP')status='Completed';
+ else if(o.status===3)status='Completed';
+ else return;
 
- if(finishing&&!o.paid){
-
-  viewOrder(id);
-  return;
-
- }
-
- const status=finishing
- ?'Completed'
- :[
- 'New',
- 'Preparing',
- 'Ready',
- 'Out for Delivery'
- ][o.status+1];
-
- pendingStatus.add(id);
+ pending.add(id);
  render();
 
  try{
+  await update(ref(db,'orders/'+o.key),{
+   status,
+   updatedAt:new Date().toISOString()
+  });
 
- await update(ref(db,'orders/'+o.key),{
- status,
- updatedAt:new Date().toISOString()
- });
+  if(status==='Ready'&&o.type==='DELIVERY'){
+   await publishDelivery(o.key);
+  }
 
-   if(status==='Ready' && o.type==='DELIVERY') await publishDelivery(o.key);
-  pendingStatus.delete(id);
-  render();
   closeOrder();
-
  }catch(e){
-
- pendingStatus.delete(id);
- render();
- viewOrder(id);
-
- if($('orderMessage')){
-  $('orderMessage').textContent=
-   'Status update not saved: '+(e.code||e.message);
+  alert('Status update failed: '+(e.code||e.message));
+ }finally{
+  pending.delete(id);
+  render();
  }
-
- }
-
 }
 
-function elapsed(created){
-
- const seconds=Math.max(
-  0,Math.floor((Date.now()-created)/1000)
- );
-
- return Math.floor(seconds/60)+":"+
- String(seconds%60).padStart(2,"0");
-}
-
-function orderDate(created){
-
- return new Date(created).toLocaleString(
- "en-CA",{
-  timeZone:"America/Halifax",
-  year:"numeric",
-  month:"short",
-  day:"numeric",
-  hour:"numeric",
-  minute:"2-digit"
- });
-
-}
-
-function printOrder(id){
-
- const order=orders.find(o=>o.id===id);
-
- if(!order)return;
-
- if(pendingPayments.has(id)||pendingStatus.has(id)){
-  if($('orderMessage')){
-   $('orderMessage').textContent=
-    'Please wait until the order update is saved.';
-  }
+async function savePayment(id){
+ const o=orders.find(x=>x.id===id);
+ if(!o||o.paid||pending.has(id))return;
+ if(!connected){
+  alert('Kitchen is offline.');
   return;
  }
 
- const t=totals(order);
-
- $('printReceipt').innerHTML=`
-
- <div class="receipt-center">
-
-  <h2>BRIDGEWATER PIZZA</h2>
-
-  <p>487 Upper Branch Road<br>
-  Bridgewater, Nova Scotia<br>
-  902-530-8888</p>
-
-  <div class="receipt-line"></div>
-
-  <h2>ORDER #${order.number}</h2>
-
-  <h3>${order.type}</h3>
-
-  ${order.demo?'<strong>TEST ORDER</strong><br>':""}
-
-  ${safe(orderDate(order.created))}
-
- </div>
-
- <div class="receipt-line"></div>
-
- <strong>CUSTOMER:</strong><br>
- ${order.customer}<br>
-
- <strong>PHONE:</strong><br>
- ${order.phone}
-
- ${order.type==="DELIVERY"?`
-
-  <div class="receipt-line"></div>
-
-  <strong>DELIVERY ADDRESS:</strong><br>
-  ${order.address}<br><br>
-
-  <strong>DRIVER INSTRUCTIONS:</strong><br>
-  ${order.deliveryNote||"None"}
-
- `:""}
-
- <div class="receipt-line"></div>
-
- <h3>FOOD ORDER</h3>
-
- ${order.items.map(item=>`
-
-  <div class="receipt-row">
-
-   <span>${item[0]}</span>
-   <span>${money(item[1])}</span>
-
-  </div>
-
- `).join("")}
-
- <div class="receipt-line"></div>
-
- <div class="receipt-note">
-
-  SPECIAL INSTRUCTIONS:<br>
-  ${order.note||"None"}
-
- </div>
-
- <div class="receipt-line"></div>
-
- <div class="receipt-row">
-  <span>Subtotal</span>
-  <span>${money(t.subtotal)}</span>
- </div>
-
- ${order.type==="DELIVERY"?`
-
-  <div class="receipt-row">
-   <span>Delivery</span>
-   <span>FREE</span>
-  </div>
-
- `:""}
-
- <div class="receipt-row">
-  <span>HST (14%)</span>
-  <span>${money(t.tax)}</span>
- </div>
-
- <div class="receipt-line"></div>
-
- <div class="receipt-row receipt-total">
-  <span>TOTAL</span>
-  <span>${money(t.total)}</span>
- </div>
-
- <div class="receipt-line"></div>
-
- <div class="receipt-center">
-
-  <h3>${paymentMethod(order)}</h3>
-
-  <strong>
-
-   ${order.paid
-    ?"PAYMENT RECEIVED"
-    :"AMOUNT TO COLLECT: "+money(t.total)}
-
-  </strong>
-
-  <div class="receipt-line"></div>
-
-  Thank you for your order!
-
-  <p style="font-size:8pt">
-   Powered by Virtual Media Masters
-  </p>
-
- </div>
-
- `;
-
- if($('orderMessage')){
-  $('orderMessage').textContent=
-   'Select your printer in the print window.';
- }
+ pending.add(id);
+ render();
 
  try{
-
-  window.print();
-
+  await update(ref(db,'orders/'+o.key),{
+   paid:true,
+   paymentStatus:'Payment received'
+  });
+  closeOrder();
  }catch(e){
-
-  if($('orderMessage')){
-   $('orderMessage').textContent=
-    'Printing is not available in this browser.';
-  }
-
+  alert('Payment not saved: '+(e.code||e.message));
+ }finally{
+  pending.delete(id);
+  render();
  }
+}
 
+function markPaid(id){
+ const o=orders.find(x=>x.id===id);
+ if(!o||o.paid)return;
+
+ $('fullticket').innerHTML=`
+ <h2>CONFIRM PAYMENT</h2>
+ <div class="payment">
+ Has the customer paid ${money(totals(o).total)}?
+ </div>
+ <button class="complete" onclick="savePayment(${id})">
+ YES — PAYMENT RECEIVED
+ </button>
+ <button onclick="viewOrder(${id})">CANCEL</button>
+ `;
+ $('overlay').classList.add('open');
 }
 
 function viewOrder(id){
+ const o=orders.find(x=>x.id===id);
+ if(!o)return;
+ const t=totals(o);
 
- const order=orders.find(o=>o.id===id);
+ $('fullticket').innerHTML=`
+ <h2>ORDER #${o.number} — ${o.type}</h2>
+ <div class="details">
+ <strong>${o.customer}</strong><br>
+ Phone: ${o.phone}<br>
+ Status: ${statusName(o)}
+ </div>
 
- if(!order)return;
+ ${o.type==='DELIVERY'?`
+ <div class="delivery">
+ <strong>DELIVERY ADDRESS</strong><br>
+ ${o.address}<br><br>
+ <strong>DRIVER INSTRUCTIONS</strong><br>
+ ${o.deliveryNote||'None'}<br><br>
+ <strong>FREE DELIVERY</strong>
+ </div>`:''}
 
- const t=totals(order);
+ <h3>FOOD ORDER</h3>
+ ${o.items.map(i=>`
+ <div class="moneyrow">
+ <span>${i[0]}</span><span>${money(i[1])}</span>
+ </div>`).join('')}
 
- $("fullticket").innerHTML=`
+ <div class="note" style="white-space:normal">
+ KITCHEN INSTRUCTIONS: ${o.note||'None'}
+ </div>
 
-  <h2>ORDER #${order.number} — ${order.type}</h2>
+ <h3>PAYMENT SUMMARY</h3>
+ <div class="moneyrow">
+ <span>Subtotal</span><span>${money(t.subtotal)}</span>
+ </div>
+ <div class="moneyrow">
+ <span>HST (14%)</span><span>${money(t.tax)}</span>
+ </div>
+ <div class="moneyrow total">
+ <span>TOTAL</span><span>${money(t.total)}</span>
+ </div>
 
-  <div class="details">
-   <strong>${order.customer}</strong><br>
-   Phone: ${order.phone}<br>
-   Status: ${statusName(order)}
-  </div>
+ <div class="payment ${o.paid?'paid':''}">
+ ${o.paid?'PAYMENT RECEIVED':
+ 'AMOUNT TO COLLECT: '+money(t.total)}
+ </div>
 
-  ${order.type==="DELIVERY"?`
+ ${!o.paid?`
+ <button class="complete" onclick="markPaid(${id})">
+ CONFIRM PAYMENT RECEIVED
+ </button>`:''}
 
-   <div class="delivery">
+ <button class="${actionClass(o)}"
+ ${blocked(o)?'disabled':''}
+ onclick="advance(${id})">
+ ${actionName(o)}
+ </button>
 
-    <strong>DELIVERY ADDRESS</strong><br>
-    ${order.address}<br><br>
-
-    <strong>Driver instructions:</strong><br>
-    ${order.deliveryNote || "None"}
-
-    <br><br>
-
-    <span class="free">FREE DELIVERY</span>
-
-   </div>
-
-  `:""}
-
-  <h3>FOOD ORDER</h3>
-
-  ${order.items.map(item=>`
-
-   <div class="fooditem moneyrow">
-    <span>${item[0]}</span>
-    <span>${money(item[1])}</span>
-   </div>
-
-  `).join("")}
-
-  <div class="note">
-   KITCHEN INSTRUCTIONS:<br>
-   ${order.note || "None"}
-  </div>
-
-  <h3>PAYMENT SUMMARY</h3>
-
-  <div class="moneyrow">
-   <span>Subtotal</span>
-   <span>${money(t.subtotal)}</span>
-  </div>
-
-  ${order.type==="DELIVERY"?`
-
-   <div class="moneyrow free">
-    <span>Delivery</span>
-    <span>FREE — $0.00</span>
-   </div>
-
-  `:""}
-
-  <div class="moneyrow">
-   <span>HST (14%)</span>
-   <span>${money(t.tax)}</span>
-  </div>
-
-  <div class="moneyrow total">
-   <span>ORDER TOTAL</span>
-   <span>${money(t.total)}</span>
-  </div>
-
-  <div class="payment ${order.paid?"paid":""}">
-
-   ${paymentMethod(order)}<br>
-
-   ${pendingPayments.has(order.id)
-    ?"SAVING PAYMENT..."
-    :order.paid
-     ?"PAYMENT RECEIVED"
-     :"AMOUNT TO COLLECT: "+money(t.total)}
-
-  </div>
-
-  ${!order.paid?`
-
-   <button class="complete"
-    ${pendingPayments.has(order.id)?"disabled":""}
-    onclick="markPaid(${order.id})">
-
-    CONFIRM PAYMENT RECEIVED
-
-   </button>
-
-  `:""}
-
-  <button class="${actionClass(order)}"
-   ${blocked(order)?"disabled":""}
-   onclick="advance(${order.id})">
-
-   ${actionName(order)}
-
-  </button>
-
-  <button class="printbutton"
-   onclick="printOrder(${order.id})">
-
-   PRINT / REPRINT ORDER
-
-  </button>
-
-  <p id="orderMessage" role="status"></p>
-
-  <button onclick="closeOrder()">CLOSE ORDER</button>
-
+ <button class="printbutton" onclick="printOrder(${id})">
+ PRINT / REPRINT ORDER
+ </button>
+ <p id="orderMessage"></p>
+ <button onclick="closeOrder()">CLOSE ORDER</button>
  `;
-
- $("overlay").classList.add("open");
-
+ $('overlay').classList.add('open');
 }
 
 function closeOrder(){
+ $('overlay').classList.remove('open');
+}
 
- $("overlay").classList.remove("open");
+function printOrder(id){
+ const o=orders.find(x=>x.id===id);
+ if(!o)return;
+ const t=totals(o);
 
+ $('printReceipt').innerHTML=`
+ <div class="receipt-center">
+ <h2>BRIDGEWATER PIZZA</h2>
+ 487 Upper Branch Road<br>
+ Bridgewater, Nova Scotia<br>
+ 902-530-8888
+ <div class="receipt-line"></div>
+ <h2>ORDER #${o.number}</h2>
+ <strong>${o.type}</strong><br>
+ ${o.demo?'TEST ORDER<br>':''}
+ </div>
+
+ <div class="receipt-line"></div>
+ <strong>CUSTOMER</strong><br>${o.customer}<br>
+ <strong>PHONE</strong><br>${o.phone}<br>
+
+ ${o.type==='DELIVERY'?`
+ <div class="receipt-line"></div>
+ <strong>DELIVERY ADDRESS</strong><br>
+ ${o.address}<br>
+ <strong>INSTRUCTIONS</strong><br>
+ ${o.deliveryNote||'None'}
+ `:''}
+
+ <div class="receipt-line"></div>
+ <strong>FOOD ORDER</strong>
+ ${o.items.map(i=>`
+ <div class="receipt-row">
+ <span>${i[0]}</span><span>${money(i[1])}</span>
+ </div>`).join('')}
+
+ <div class="receipt-line"></div>
+ <strong>NOTES:</strong> ${o.note||'None'}
+ <div class="receipt-line"></div>
+ <div class="receipt-row">
+ <span>Subtotal</span><span>${money(t.subtotal)}</span>
+ </div>
+ <div class="receipt-row">
+ <span>HST (14%)</span><span>${money(t.tax)}</span>
+ </div>
+ <div class="receipt-row">
+ <strong>TOTAL</strong><strong>${money(t.total)}</strong>
+ </div>
+ <div class="receipt-line"></div>
+ <div class="receipt-center">
+ ${o.paid?'PAYMENT RECEIVED':
+ 'AMOUNT TO COLLECT: '+money(t.total)}
+ <p>Thank you for your order!</p>
+ Powered by Virtual Media Masters
+ </div>
+ `;
+
+ window.print();
 }
 
 function render(){
+ const container=$('orders');
+ container.replaceChildren();
 
- const container=$("orders");
+ const kitchen=orders.filter(o=>o.status!==3);
+ const road=orders.filter(o=>o.status===3);
+ const visible=kitchen.concat(road).slice(0,5);
 
- container.innerHTML="";
-
- const kitchenOrders=orders.filter(o=>o.status!==3);
- const roadOrders=orders.filter(o=>o.status===3);
-
- const visible=kitchenOrders
-  .concat(roadOrders).slice(0,5);
-
- visible.forEach(order=>{
-
-  const ticket=document.createElement("div");
-  const t=totals(order);
-
-  ticket.className="ticket "+
-   ["new","preparing","ready","out"][order.status];
+ for(const o of visible){
+  const t=totals(o);
+  const ticket=document.createElement('div');
+  ticket.className='ticket '+
+   ['new','preparing','ready','out'][o.status];
 
   ticket.innerHTML=`
-
-   <div class="tickethead">
-
-    <span>
-     #${order.number} — ${order.type}
-     • ${statusName(order)}
-    </span>
-
-    <span data-created="${order.created}">
-     ${elapsed(order.created)}
-    </span>
-
-   </div>
-
-   <div class="customer"
-    onclick="viewOrder(${order.id})">
-
-    ${order.customer}
-
-    ${order.type==="DELIVERY"
-     ?" • "+order.address:""}
-
-   </div>
-
-   <div class="ticketbody">
-
-    <div class="food">
-
-     ${order.items.slice(0,6).map(item=>
-      `<div class="fooditem">${item[0]}</div>`
-     ).join("")}
-
-     ${order.items.length>6?
-
-      `<div class="more">
-       + ${order.items.length-6} MORE ITEMS
-      </div>`:""}
-
-    </div>
-
-    <div class="note"
-     onclick="viewOrder(${order.id})">
-
-     NOTE: ${order.note || "None"}
-
-    </div>
-
-    <div class="action">
-
-     <button class="${actionClass(order)}"
-      ${blocked(order)?"disabled":""}
-      onclick="advance(${order.id})">
-
-      ${actionName(order)}
-
-     </button>
-
-     <button onclick="viewOrder(${order.id})">
-
-      ${pendingPayments.has(order.id)
-       ?"SAVING"
-       :order.paid?"PAID":"DUE"} ${money(t.total)}
-      • FULL ORDER
-
-     </button>
-
-    </div>
-
-   </div>
-
-  `;
-
-  container.appendChild(ticket);
-
- });
-
- for(let i=visible.length;i<5;i++){
-
-  const empty=document.createElement("div");
-
-  empty.className="empty";
-  empty.textContent="WAITING FOR ORDER";
-
-  container.appendChild(empty);
-
+  <div class="tickethead">
+  <span>#${o.number} — ${o.type} • ${statusName(o)}</span>
+  <span>${Math.max(0,Math.floor((Date.now()-o.created)/60000))} min</span>
+  </div>
+  <div class="customer" onclick="viewOrder(${o.id})">
+  ${o.customer}
+  ${o.type==='DELIVERY'?' • '+o.address:''}
+  </div>
+  <div class="ticketbody">
+  <div class="food">
+  ${o.items.slice(0,6).map(i=>
+   `<div>${i[0]}</div>`).join('')}
+  </div>
+  <div class="note">NOTE: ${o.note||'None'}</div>
+  <div class="action">
+  <button class="${actionClass(o)}"
+  ${blocked(o)?'disabled':''}
+  onclick="advance(${o.id})">
+  ${actionName(o)}
+  </button>
+  <button onclick="viewOrder(${o.id})">
+  ${o.paid?'PAID':'DUE'} ${money(t.total)}
+  • FULL ORDER
+  </button>
+  </div>
+  </div>`;
+  container.append(ticket);
  }
 
- $("newCount").textContent=
-  orders.filter(o=>o.status===0).length;
+ for(let i=visible.length;i<5;i++){
+  const empty=document.createElement('div');
+  empty.className='empty';
+  empty.textContent='WAITING FOR ORDER';
+  container.append(empty);
+ }
 
- $("prepCount").textContent=
-  orders.filter(o=>o.status===1).length;
-
- $("readyCount").textContent=
-  orders.filter(o=>o.status===2).length;
-
- $("outCount").textContent=
-  roadOrders.length;
-
- $("waitingCount").textContent=
-  Math.max(0,kitchenOrders.length-5);
-
- $("completedCount").textContent=
-  completed;
-
+ $('newCount').textContent=orders.filter(o=>o.status===0).length;
+ $('prepCount').textContent=orders.filter(o=>o.status===1).length;
+ $('readyCount').textContent=orders.filter(o=>o.status===2).length;
+ $('outCount').textContent=road.length;
+ $('waitingCount').textContent=Math.max(0,kitchen.length-5);
+ $('completedCount').textContent=completed;
 }
 
 function viewDeliveries(){
+ const road=orders.filter(o=>o.status===3);
 
- const deliveries=orders.filter(o=>o.status===3);
-
- $("fullticket").innerHTML=`
-
-  <h2>OUT FOR DELIVERY</h2>
-
-  ${deliveries.length===0?
-   "<p>No orders currently out for delivery.</p>":""}
-
-  ${deliveries.map(order=>`
-
-   <div class="delivery">
-
-    <strong>#${order.number} — ${order.customer}</strong>
-
-    <br>${order.address}
-    <br>${order.phone}
-
-    <br><span class="free">FREE DELIVERY</span>
-
-    <br>${order.paid
-     ?"PAYMENT RECEIVED"
-     :"COLLECT AT DOOR: "+money(totals(order).total)}
-
-    <button onclick="viewOrder(${order.id})">
-     VIEW DELIVERY
-    </button>
-
-   </div>
-
-  `).join("")}
-
-  <button onclick="closeOrder()">CLOSE</button>
-
+ $('fullticket').innerHTML=`
+ <h2>OUT FOR DELIVERY</h2>
+ ${road.length?road.map(o=>`
+ <div class="delivery">
+ <strong>#${o.number} — ${o.customer}</strong><br>
+ ${o.address}<br>${o.phone}<br>
+ ${o.paid?'PAID':'COLLECT: '+money(totals(o).total)}
+ <button onclick="viewOrder(${o.id})">VIEW DELIVERY</button>
+ </div>`).join(''):
+ '<p>No orders currently out for delivery.</p>'}
+ <button onclick="closeOrder()">CLOSE</button>
  `;
-
- $("overlay").classList.add("open");
-
+ $('overlay').classList.add('open');
 }
 
 function fullScreen(){
-
  if(document.fullscreenElement){
-
   document.exitFullscreen();
-
- }else if(document.documentElement.requestFullscreen){
-
-  document.documentElement.requestFullscreen()
-   .catch(()=>{
-    $('connection').textContent=
-     'Use player full-screen option';
-   });
-
  }else{
-
-  $('connection').textContent=
-   'Use player full-screen option';
-
+  document.documentElement.requestFullscreen?.();
  }
-
 }
-
-function updateClock(){
-
- $("clock").textContent=
-  new Date().toLocaleString("en-CA",{
-
-   weekday:"long",
-   month:"long",
-   day:"numeric",
-   hour:"numeric",
-   minute:"2-digit",
-   second:"2-digit",
-   timeZone:"America/Halifax"
-
-  });
-
- document.querySelectorAll("[data-created]")
- .forEach(el=>{
-
-  el.textContent=elapsed(Number(el.dataset.created));
-
- });
-
-}
-
-document.addEventListener("keydown",event=>{
-
- if(event.key==="Escape" && !$("yesPayment")?.disabled)
-  closeOrder();
-
-});
-
-window.addEventListener("afterprint",()=>{
-
- $('printReceipt').innerHTML='';
-
- if($('orderMessage')){
-  $('orderMessage').textContent=
-   'Print window closed. Select PRINT / REPRINT ORDER if another copy is needed.';
- }
-
-});
-
-setInterval(updateClock,1000);
-
-updateClock();
-
-const ids=new Map();
-
-let seq=1000;
-
-$('loginForm').onsubmit=async e=>{
-
- e.preventDefault();
-
- $('loginError').textContent='Signing in...';
-
- try{
-
- await signInWithEmailAndPassword(
- auth,
- $('email').value,
- $('password').value
- );
-
- $('password').value='';
- $('loginError').textContent='';
-
- }catch(e){
-
- $('loginError').textContent=
- 'Sign-in failed: '+e.code;
-
- }
-
-};
 
 function signOutStaff(){
-
- signOut(auth).catch(e=>{
-  $('connection').textContent=
-   'Sign-out error: '+e.code;
- });
-
+ signOut(auth);
 }
 
+$('loginForm').onsubmit=async e=>{
+ e.preventDefault();
+ $('loginError').textContent='Signing in…';
+ try{
+  await signInWithEmailAndPassword(
+   auth,$('email').value,$('password').value
+  );
+  $('password').value='';
+  $('loginError').textContent='';
+ }catch(err){
+  $('loginError').textContent='Sign-in failed: '+err.code;
+ }
+};
+
 Object.assign(window,{
-
- signOutStaff,
- enableSound,
- fullScreen,
- viewDeliveries,
- viewOrder,
- closeOrder,
- markPaid,
- savePayment,
- advance,
- printOrder
-
+ enableSound,advance,savePayment,markPaid,
+ viewOrder,closeOrder,printOrder,
+ viewDeliveries,fullScreen,signOutStaff
 });
 
 onAuthStateChanged(auth,user=>{
-
- if(stop)stop();
-
+ if(stopOrders)stopOrders();
  if(stopConnection)stopConnection();
 
- stop=null;
+ stopOrders=null;
  stopConnection=null;
- seen=null;
  orders=[];
  completed=0;
  connected=false;
-
- pendingPayments.clear();
- pendingStatus.clear();
-
- $('printReceipt').innerHTML='';
-
- closeOrder();
+ seen=null;
+ pending.clear();
+ queuePending.clear();
+ queueAttempted.clear();
  render();
 
  if(!user||!staff.includes(user.uid)){
-
- $('login').style.display='grid';
- $('connection').textContent='Signed out';
-
- if(user){
-
- $('loginError').textContent='Staff account required';
-
- signOutStaff();
-
- }
-
- return;
-
+  $('login').style.display='grid';
+  $('connection').textContent='Signed out';
+  if(user)signOut(auth);
+  return;
  }
 
  $('login').style.display='none';
  $('connection').textContent='Connecting';
 
- stopConnection=onValue(
- ref(db,'.info/connected'),
- snap=>{
-
- connected=snap.val()===true;
-
- $('connection').textContent=
- connected
- ?'Connected'
- :'OFFLINE — check network';
-
+ stopConnection=onValue(ref(db,'.info/connected'),snap=>{
+  connected=snap.val()===true;
+  $('connection').textContent=
+   connected?'Connected':'OFFLINE';
  });
 
- stop=onValue(ref(db,'orders'),snap=>{
+ stopOrders=onValue(ref(db,'orders'),snap=>{
+  const rows=Object.entries(snap.val()||{});
 
- const rows=Object.entries(snap.val()||{});
+  const fresh=new Set(
+   rows.filter(([k,o])=>o.status==='New').map(([k])=>k)
+  );
+  if(seen&&[...fresh].some(k=>!seen.has(k)))beep();
+  seen=fresh;
 
- const fresh=new Set(
- rows.filter(([k,o])=>o.status==='New')
- .map(([k])=>k)
- );
+  completed=rows.filter(([k,o])=>
+   o.status==='Completed').length;
 
- if(seen&&[...fresh].some(k=>!seen.has(k)))beep();
+  orders=rows.filter(([k,o])=>[
+   'New','Preparing','Ready','Out for Delivery'
+  ].includes(o.status)).map(([key,o])=>{
+   if(!ids.has(key))ids.set(key,++seq);
 
- seen=fresh;
+   const c=o.customer||{};
+   const items=Object.values(o.items||{});
 
- completed=rows.filter(
- ([k,o])=>o.status==='Completed'
- ).length;
+   return {
+    key,
+    id:ids.get(key),
+    number:safe(key.slice(0,8).toUpperCase()),
+    type:c.fulfillment==='Delivery'?'DELIVERY':'PICKUP',
+    customer:safe(c.name),
+    phone:safe(c.phone),
+    address:safe(c.address),
+    deliveryNote:safe(c.notes),
+    note:safe([
+     c.notes,...items.map(i=>i.notes)
+    ].filter(Boolean).join(' • ')),
+    items:items.map(i=>[
+     safe(
+      `${i.qty} × ${i.size||''} ${i.name||''}`+
+      (Object.values(i.choices||{}).length
+       ?' — '+Object.values(i.choices).join(', ')
+       :'')
+     ),
+     Number(i.qty)*Number(i.unit)
+    ]),
+    created:Number(o.receivedAt)||
+     Date.parse(o.createdAt)||Date.now(),
+    status:[
+     'New','Preparing','Ready','Out for Delivery'
+    ].indexOf(o.status),
+    paid:o.paid===true,
+    demo:o.demo===true
+   };
+  }).sort((a,b)=>a.created-b.created);
 
- orders=rows.filter(([k,o])=>[
- 'New',
- 'Preparing',
- 'Ready',
- 'Out for Delivery'
- ].includes(o.status))
+  render();
 
- .map(([key,o])=>{
+  // Publish Ready deliveries automatically.
+  // Existing Ready orders are included on page load.
+  for(const o of orders){
+   if(o.type==='DELIVERY'&&o.status===2){
+    publishDelivery(o.key);
+   }
+  }
 
- if(!ids.has(key))ids.set(key,++seq);
-
- const c=o.customer||{};
- const items=Object.values(o.items||{});
-
- return {
-
- key,
-
- id:ids.get(key),
-
- number:safe(key.slice(0,8).toUpperCase()),
-
- type:c.fulfillment==='Delivery'
- ?'DELIVERY':'PICKUP',
-
- customer:safe(c.name),
-
- phone:safe(c.phone),
-
- address:safe(c.address),
-
- deliveryNote:safe(c.notes),
-
- note:safe(
- [c.notes,...items.map(i=>i.notes)]
- .filter(Boolean).join(' • ')
- ),
-
- items:items.map(i=>[
-
- safe(
- `${i.qty} × ${i.size} ${i.name}${
- Object.values(i.choices||{}).length
- ?' — '+Object.values(i.choices||{}).join(', ')
- :''
- }`
- ),
-
- Number(i.qty)*Number(i.unit)
-
- ]),
-
- created:Number(o.receivedAt)||
- Date.parse(o.createdAt)||
- Date.now(),
-
- status:[
- 'New',
- 'Preparing',
- 'Ready',
- 'Out for Delivery'
- ].indexOf(o.status),
-
- paid:o.paid===true,
-
- demo:o.demo===true
-
- };
-
- }).sort((a,b)=>a.created-b.created);
-
- render();
-
- },e=>{
-
- $('connection').textContent='ORDER ACCESS ERROR';
-
- orders=[];
-
- $('printReceipt').innerHTML='';
-
- closeOrder();
-
- render();
-
+ },err=>{
+  $('connection').textContent=
+   'ORDER ACCESS ERROR: '+err.code;
+  orders=[];
+  render();
  });
-
 });
 
 render();
-
 </script>
 </body>
 </html>
