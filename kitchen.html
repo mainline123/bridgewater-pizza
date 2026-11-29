@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bridgewater Pizza Kitchen V5</title>
+<title>Bridgewater Pizza Kitchen V6</title>
 
 <style>
 *{box-sizing:border-box}
@@ -321,6 +321,35 @@ footer{
 
 <body>
 
+<div id="login" style="position:fixed;inset:0;z-index:200;background:#141414;display:grid;place-items:center">
+
+<form id="loginForm" style="width:min(90%,450px);font-size:20px">
+
+<h2>Kitchen staff login</h2>
+
+<input id="email"
+type="email"
+autocomplete="username"
+value="kitchen@bridgewaterpizza.ca"
+required
+style="width:100%;padding:12px;margin:8px 0">
+
+<input id="password"
+type="password"
+autocomplete="current-password"
+placeholder="Password"
+required
+style="width:100%;padding:12px;margin:8px 0">
+
+<button style="width:100%;font-size:20px;padding:12px">
+Sign in
+</button>
+
+<p id="loginError" role="status"></p>
+
+</form>
+</div>
+
 <div class="app">
 
 <header>
@@ -364,18 +393,19 @@ footer{
 <div id="orders"></div>
 
 <div class="controls">
- <button onclick="addOrder()">+ Test Order</button>
+
+ <button onclick="signOutStaff()">Sign out</button>
 
  <button id="soundButton" onclick="enableSound()">
   Enable Sound
  </button>
 
  <button onclick="fullScreen()">Full Screen</button>
- <button onclick="resetDemo()">Reset</button>
+
 </div>
 
 <footer>
- VERSION 5 • DEMO MODE • FREE DELIVERY •
+ VERSION 6 • <span id="connection">Signed out</span> • FREE DELIVERY •
  <span id="completedCount">0</span> completed
  • Powered by Virtual Media Masters
 </footer>
@@ -386,108 +416,71 @@ footer{
  <div class="fullticket" id="fullticket"></div>
 </div>
 
-<script>
+<script type="module">
+
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+
+import {
+getAuth,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+
+import {
+getDatabase,
+ref,
+onValue,
+update
+} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+
+const app=initializeApp({
+apiKey:'AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w',
+authDomain:'vmm-bridgewater-pizza.firebaseapp.com',
+databaseURL:'https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com',
+projectId:'vmm-bridgewater-pizza',
+appId:'1:577276506621:web:44a06827b7baa166ab6994'
+});
+
+const auth=getAuth(app);
+const db=getDatabase(app);
 
 let orders=[];
 let completed=0;
-let nextId=1001;
 let audio=null;
+let stop=null;
+let stopConnection=null;
+let seen=null;
 
-const samples=[
- {
-  type:"PICKUP",
-  customer:"Mary Johnson",
-  phone:"902-555-0101",
-  address:"",
-  deliveryNote:"",
-  items:[
-   ["2 × Large Pepperoni Pizza",3798],
-   ["1 × Medium Garlic Fingers",1599],
-   ["2 × Large Donairs",3398],
-   ["1 × Large Poutine",1199],
-   ["1 × 2L Pepsi",499],
-   ["1 × Egg Rolls (2)",599]
-  ],
-  note:"Extra crispy pizza"
- },
- {
-  type:"DELIVERY",
-  customer:"John Smith",
-  phone:"902-555-0102",
-  address:"123 Example Street, Bridgewater, NS",
-  deliveryNote:"Use side entrance.",
-  items:[
-   ["2 × Large Classic Pizzas",5398],
-   ["1 × Large Garlic Fingers",2299],
-   ["1 × Large Loaded Poutine",1499],
-   ["1 × Chicken Wings (10)",1699],
-   ["1 × Medium Donair",1399],
-   ["1 × 2L Pepsi",499]
-  ],
-  note:"No onions"
- },
- {
-  type:"PICKUP",
-  customer:"Linda Brown",
-  phone:"902-555-0103",
-  address:"",
-  deliveryNote:"",
-  items:[
-   ["1 × Large Donair",1699],
-   ["1 × Large Poutine",1199],
-   ["1 × Medium Pepperoni Pizza",1999],
-   ["1 × Small Garlic Fingers",1199],
-   ["1 × Panzerotti",1999],
-   ["2 × Bottled Water",500]
-  ],
-  note:"Extra donair sauce"
- },
- {
-  type:"PICKUP",
-  customer:"David Wilson",
-  phone:"902-555-0104",
-  address:"",
-  deliveryNote:"",
-  items:[
-   ["1 × XL Meat Lovers Pizza",3799],
-   ["1 × Large Garlic Fingers",2299],
-   ["1 × Chicken Wings (20)",3099],
-   ["1 × Medium Nachos",1899],
-   ["1 × Small Donair",1099],
-   ["1 × 2L Pepsi",499]
-  ],
-  note:"Wings well done"
- },
- {
-  type:"DELIVERY",
-  customer:"Sarah Miller",
-  phone:"902-555-0105",
-  address:"456 Sample Avenue, Bridgewater, NS",
-  deliveryNote:"Please ring doorbell.",
-  items:[
-   ["2 × Medium Classic Pizzas",3998],
-   ["1 × Medium Garlic Fingers",1599],
-   ["2 × Large Donairs",3398],
-   ["1 × Large Loaded Poutine",1499],
-   ["1 × Large Sub",1399],
-   ["2 × Pepsi Cans",398]
-  ],
-  note:"Sauce on the side"
- }
+const staff=[
+'3s2ybsQfKGYxcbqPakRRNaGuQUB3',
+'eFyyMwbYMJMTUkP0kYKCrOi1PZk1'
 ];
+
+const safe=v=>String(v??'').replace(
+/[&<>"']/g,
+c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c])
+);
+
+const $=id=>document.getElementById(id);
 
 function money(cents){
  return "$"+(cents/100).toFixed(2);
 }
 
 function totals(order){
+
  const subtotal=order.items.reduce(
   (sum,item)=>sum+item[1],0
  );
 
- // BRIDGEWATER PIZZA FREE DELIVERY
  const delivery=0;
-
  const tax=Math.round(subtotal*.14);
 
  return {
@@ -512,6 +505,7 @@ function statusName(order){
 }
 
 function actionName(order){
+
  if(order.status===0)return "ACCEPT";
  if(order.status===1)return "MARK READY";
 
@@ -524,11 +518,16 @@ function actionName(order){
 }
 
 function actionClass(order){
- return ["accept","prepare",
- "complete","dispatch"][order.status];
+ return [
+ "accept",
+ "prepare",
+ "complete",
+ "dispatch"
+ ][order.status];
 }
 
 function enableSound(){
+
  const Audio=window.AudioContext ||
  window.webkitAudioContext;
 
@@ -540,18 +539,22 @@ function enableSound(){
  if(!audio)audio=new Audio();
 
  audio.resume().then(()=>{
-  document.getElementById("soundButton")
-   .textContent="Sound Enabled";
+
+  $("soundButton").textContent="Sound Enabled";
   beep();
+
  }).catch(()=>{
   alert("Unable to enable sound.");
  });
+
 }
 
 function beep(){
+
  if(!audio || audio.state!=="running")return;
 
  [660,880,660].forEach((freq,i)=>{
+
   const osc=audio.createOscillator();
   const gain=audio.createGain();
   const start=audio.currentTime+i*.25;
@@ -564,67 +567,86 @@ function beep(){
 
   osc.start(start);
   osc.stop(start+.18);
- });
-}
 
-function addOrder(playSound=true){
- const sample=samples[(nextId-1001)%samples.length];
-
- orders.push({
-  ...sample,
-  id:nextId++,
-  created:Date.now(),
-  status:0,
-  paid:false
  });
 
- if(playSound)beep();
- render();
 }
 
-function markPaid(id){
- const order=orders.find(o=>o.id===id);
- if(!order)return;
+async function markPaid(id){
+
+ const o=orders.find(x=>x.id===id);
+
+ if(!o||o.paid)return;
 
  if(!confirm(
-  "Confirm payment of "+
-  money(totals(order).total)+" received?"
+ 'Confirm payment of '+
+ money(totals(o).total)+
+ ' received?'
  ))return;
 
- order.paid=true;
+ try{
 
- render();
- viewOrder(id);
-}
-
-function advance(id){
- const order=orders.find(o=>o.id===id);
- if(!order)return;
-
- const finishing=
-  (order.type==="PICKUP" && order.status===2) ||
-  (order.type==="DELIVERY" && order.status===3);
-
- if(finishing){
-
-  if(!order.paid){
-   alert("Please confirm payment received before completing this order.");
-   viewOrder(id);
-   return;
-  }
-
-  completed++;
-  orders=orders.filter(o=>o.id!==id);
-
- }else{
-  order.status++;
- }
+ await update(ref(db,'orders/'+o.key),{
+ paid:true,
+ paymentStatus:'Payment received'
+ });
 
  closeOrder();
- render();
+
+ }catch(e){
+
+ alert('Payment update not saved: '+e.code);
+
+ }
+
+}
+
+async function advance(id){
+
+ const o=orders.find(x=>x.id===id);
+
+ if(!o)return;
+
+ const finishing=
+ (o.type==='PICKUP'&&o.status===2)||
+ o.status===3;
+
+ if(finishing&&!o.paid){
+
+ alert('Confirm payment first.');
+ viewOrder(id);
+ return;
+
+ }
+
+ const status=finishing
+ ?'Completed'
+ :[
+ 'New',
+ 'Preparing',
+ 'Ready',
+ 'Out for Delivery'
+ ][o.status+1];
+
+ try{
+
+ await update(ref(db,'orders/'+o.key),{
+ status,
+ updatedAt:new Date().toISOString()
+ });
+
+ closeOrder();
+
+ }catch(e){
+
+ alert('Status update not saved: '+e.code);
+
+ }
+
 }
 
 function elapsed(created){
+
  const seconds=Math.max(
   0,Math.floor((Date.now()-created)/1000)
  );
@@ -634,14 +656,16 @@ function elapsed(created){
 }
 
 function viewOrder(id){
+
  const order=orders.find(o=>o.id===id);
+
  if(!order)return;
 
  const t=totals(order);
 
- document.getElementById("fullticket").innerHTML=`
+ $("fullticket").innerHTML=`
 
-  <h2>ORDER #${order.id} — ${order.type}</h2>
+  <h2>ORDER #${order.number} — ${order.type}</h2>
 
   <div class="details">
    <strong>${order.customer}</strong><br>
@@ -650,7 +674,9 @@ function viewOrder(id){
   </div>
 
   ${order.type==="DELIVERY"?`
+
    <div class="delivery">
+
     <strong>DELIVERY ADDRESS</strong><br>
     ${order.address}<br><br>
 
@@ -658,17 +684,22 @@ function viewOrder(id){
     ${order.deliveryNote || "None"}
 
     <br><br>
+
     <span class="free">FREE DELIVERY</span>
+
    </div>
+
   `:""}
 
   <h3>FOOD ORDER</h3>
 
   ${order.items.map(item=>`
+
    <div class="fooditem moneyrow">
     <span>${item[0]}</span>
     <span>${money(item[1])}</span>
    </div>
+
   `).join("")}
 
   <div class="note">
@@ -684,10 +715,12 @@ function viewOrder(id){
   </div>
 
   ${order.type==="DELIVERY"?`
+
    <div class="moneyrow free">
     <span>Delivery</span>
     <span>FREE — $0.00</span>
    </div>
+
   `:""}
 
   <div class="moneyrow">
@@ -701,39 +734,51 @@ function viewOrder(id){
   </div>
 
   <div class="payment ${order.paid?"paid":""}">
+
    ${paymentMethod(order)}<br>
+
    ${order.paid
     ?"PAYMENT RECEIVED"
     :"AMOUNT TO COLLECT: "+money(t.total)}
+
   </div>
 
   ${!order.paid?`
+
    <button class="complete"
     onclick="markPaid(${order.id})">
+
     CONFIRM PAYMENT RECEIVED
+
    </button>
+
   `:""}
 
   <button class="${actionClass(order)}"
    onclick="advance(${order.id})">
+
    ${actionName(order)}
+
   </button>
 
   <button onclick="closeOrder()">CLOSE ORDER</button>
 
  `;
 
- document.getElementById("overlay")
- .classList.add("open");
+ $("overlay").classList.add("open");
+
 }
 
 function closeOrder(){
- document.getElementById("overlay")
- .classList.remove("open");
+
+ $("overlay").classList.remove("open");
+
 }
 
 function render(){
- const container=document.getElementById("orders");
+
+ const container=$("orders");
+
  container.innerHTML="";
 
  const kitchenOrders=orders.filter(o=>o.status!==3);
@@ -743,6 +788,7 @@ function render(){
   .concat(roadOrders).slice(0,5);
 
  visible.forEach(order=>{
+
   const ticket=document.createElement("div");
   const t=totals(order);
 
@@ -752,14 +798,16 @@ function render(){
   ticket.innerHTML=`
 
    <div class="tickethead">
+
     <span>
-     #${order.id} — ${order.type}
+     #${order.number} — ${order.type}
      • ${statusName(order)}
     </span>
 
     <span data-created="${order.created}">
      ${elapsed(order.created)}
     </span>
+
    </div>
 
    <div class="customer"
@@ -781,6 +829,7 @@ function render(){
      ).join("")}
 
      ${order.items.length>6?
+
       `<div class="more">
        + ${order.items.length-6} MORE ITEMS
       </div>`:""}
@@ -789,59 +838,73 @@ function render(){
 
     <div class="note"
      onclick="viewOrder(${order.id})">
+
      NOTE: ${order.note || "None"}
+
     </div>
 
     <div class="action">
 
      <button class="${actionClass(order)}"
       onclick="advance(${order.id})">
+
       ${actionName(order)}
+
      </button>
 
      <button onclick="viewOrder(${order.id})">
+
       ${order.paid?"PAID":"DUE"} ${money(t.total)}
       • FULL ORDER
+
      </button>
 
     </div>
 
    </div>
+
   `;
 
   container.appendChild(ticket);
+
  });
 
  for(let i=visible.length;i<5;i++){
+
   const empty=document.createElement("div");
+
   empty.className="empty";
   empty.textContent="WAITING FOR ORDER";
+
   container.appendChild(empty);
+
  }
 
- document.getElementById("newCount").textContent=
+ $("newCount").textContent=
   orders.filter(o=>o.status===0).length;
 
- document.getElementById("prepCount").textContent=
+ $("prepCount").textContent=
   orders.filter(o=>o.status===1).length;
 
- document.getElementById("readyCount").textContent=
+ $("readyCount").textContent=
   orders.filter(o=>o.status===2).length;
 
- document.getElementById("outCount").textContent=
+ $("outCount").textContent=
   roadOrders.length;
 
- document.getElementById("waitingCount").textContent=
+ $("waitingCount").textContent=
   Math.max(0,kitchenOrders.length-5);
 
- document.getElementById("completedCount").textContent=
+ $("completedCount").textContent=
   completed;
+
 }
 
 function viewDeliveries(){
+
  const deliveries=orders.filter(o=>o.status===3);
 
- document.getElementById("fullticket").innerHTML=`
+ $("fullticket").innerHTML=`
 
   <h2>OUT FOR DELIVERY</h2>
 
@@ -849,9 +912,10 @@ function viewDeliveries(){
    "<p>No orders currently out for delivery.</p>":""}
 
   ${deliveries.map(order=>`
+
    <div class="delivery">
 
-    <strong>#${order.id} — ${order.customer}</strong>
+    <strong>#${order.number} — ${order.customer}</strong>
 
     <br>${order.address}
     <br>${order.phone}
@@ -867,18 +931,21 @@ function viewDeliveries(){
     </button>
 
    </div>
+
   `).join("")}
 
   <button onclick="closeOrder()">CLOSE</button>
 
  `;
 
- document.getElementById("overlay")
- .classList.add("open");
+ $("overlay").classList.add("open");
+
 }
 
 function fullScreen(){
+
  if(document.fullscreenElement){
+
   document.exitFullscreen();
 
  }else if(document.documentElement.requestFullscreen){
@@ -887,24 +954,18 @@ function fullScreen(){
    .catch(()=>alert("Full screen unavailable."));
 
  }else{
+
   alert("Use the player's full-screen option.");
+
  }
-}
 
-function resetDemo(){
- closeOrder();
- orders=[];
- completed=0;
- nextId=1001;
-
- for(let i=0;i<5;i++)addOrder(false);
-
- render();
 }
 
 function updateClock(){
- document.getElementById("clock").textContent=
+
+ $("clock").textContent=
   new Date().toLocaleString("en-CA",{
+
    weekday:"long",
    month:"long",
    day:"numeric",
@@ -912,22 +973,226 @@ function updateClock(){
    minute:"2-digit",
    second:"2-digit",
    timeZone:"America/Halifax"
+
   });
 
  document.querySelectorAll("[data-created]")
  .forEach(el=>{
+
   el.textContent=elapsed(Number(el.dataset.created));
+
  });
+
 }
 
 document.addEventListener("keydown",event=>{
+
  if(event.key==="Escape")closeOrder();
+
 });
 
 setInterval(updateClock,1000);
 
-resetDemo();
 updateClock();
+
+const ids=new Map();
+
+let seq=1000;
+
+$('loginForm').onsubmit=async e=>{
+
+ e.preventDefault();
+
+ $('loginError').textContent='Signing in...';
+
+ try{
+
+ await signInWithEmailAndPassword(
+ auth,
+ $('email').value,
+ $('password').value
+ );
+
+ $('password').value='';
+ $('loginError').textContent='';
+
+ }catch(e){
+
+ $('loginError').textContent=
+ 'Sign-in failed: '+e.code;
+
+ }
+
+};
+
+function signOutStaff(){
+
+ signOut(auth).catch(e=>alert(e.code));
+
+}
+
+Object.assign(window,{
+
+ signOutStaff,
+ enableSound,
+ fullScreen,
+ viewDeliveries,
+ viewOrder,
+ closeOrder,
+ markPaid,
+ advance
+
+});
+
+onAuthStateChanged(auth,user=>{
+
+ if(stop)stop();
+
+ if(stopConnection)stopConnection();
+
+ stop=null;
+ stopConnection=null;
+ seen=null;
+ orders=[];
+ completed=0;
+
+ closeOrder();
+ render();
+
+ if(!user||!staff.includes(user.uid)){
+
+ $('login').style.display='grid';
+ $('connection').textContent='Signed out';
+
+ if(user){
+
+ $('loginError').textContent='Staff account required';
+
+ signOutStaff();
+
+ }
+
+ return;
+
+ }
+
+ $('login').style.display='none';
+ $('connection').textContent='Connecting';
+
+ stopConnection=onValue(
+ ref(db,'.info/connected'),
+ snap=>{
+
+ $('connection').textContent=
+ snap.val()
+ ?'Connected'
+ :'OFFLINE — check network';
+
+ });
+
+ stop=onValue(ref(db,'orders'),snap=>{
+
+ const rows=Object.entries(snap.val()||{});
+
+ const fresh=new Set(
+ rows.filter(([k,o])=>o.status==='New')
+ .map(([k])=>k)
+ );
+
+ if(seen&&[...fresh].some(k=>!seen.has(k)))beep();
+
+ seen=fresh;
+
+ completed=rows.filter(
+ ([k,o])=>o.status==='Completed'
+ ).length;
+
+ orders=rows.filter(([k,o])=>[
+ 'New',
+ 'Preparing',
+ 'Ready',
+ 'Out for Delivery'
+ ].includes(o.status))
+
+ .map(([key,o])=>{
+
+ if(!ids.has(key))ids.set(key,++seq);
+
+ const c=o.customer||{};
+ const items=Object.values(o.items||{});
+
+ return {
+
+ key,
+
+ id:ids.get(key),
+
+ number:safe(key.slice(0,8).toUpperCase()),
+
+ type:c.fulfillment==='Delivery'
+ ?'DELIVERY':'PICKUP',
+
+ customer:safe(c.name),
+
+ phone:safe(c.phone),
+
+ address:safe(c.address),
+
+ deliveryNote:safe(c.notes),
+
+ note:safe(
+ [c.notes,...items.map(i=>i.notes)]
+ .filter(Boolean).join(' • ')
+ ),
+
+ items:items.map(i=>[
+
+ safe(
+ `${i.qty} × ${i.size} ${i.name}${
+ Object.values(i.choices||{}).length
+ ?' — '+Object.values(i.choices||{}).join(', ')
+ :''
+ }`
+ ),
+
+ Number(i.qty)*Number(i.unit)
+
+ ]),
+
+ created:Number(o.receivedAt)||
+ Date.parse(o.createdAt)||
+ Date.now(),
+
+ status:[
+ 'New',
+ 'Preparing',
+ 'Ready',
+ 'Out for Delivery'
+ ].indexOf(o.status),
+
+ paid:o.paid===true
+
+ };
+
+ }).sort((a,b)=>a.created-b.created);
+
+ render();
+
+ },e=>{
+
+ $('connection').textContent='ORDER ACCESS ERROR';
+
+ orders=[];
+
+ closeOrder();
+
+ render();
+
+ });
+
+});
+
+render();
 
 </script>
 </body>
