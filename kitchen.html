@@ -558,6 +558,7 @@ let stop=null;
 let stopConnection=null;
 let seen=null;
 let connected=false;
+const queuePending=new Set();
 
 const pendingPayments=new Set();
 const pendingStatus=new Set();
@@ -779,6 +780,20 @@ async function savePayment(id){
 
 }
 
+
+async function publishDelivery(key){
+ if(!auth.currentUser || !staff.includes(auth.currentUser.uid) || queuePending.has(key))return;
+ queuePending.add(key);
+ try{
+  await update(ref(db,'deliveryQueue/'+key),{
+   orderId:key,
+   state:'Ready',
+   driverUid:''
+  });
+ }catch(e){console.error('Delivery queue:',e)}
+ finally{queuePending.delete(key)}
+}
+
 async function advance(id){
 
  const o=orders.find(x=>x.id===id);
@@ -822,9 +837,10 @@ async function advance(id){
  updatedAt:new Date().toISOString()
  });
 
- pendingStatus.delete(id);
- render();
- closeOrder();
+   if(status==='Ready' && o.type==='DELIVERY') await publishDelivery(o.key);
+  pendingStatus.delete(id);
+  render();
+  closeOrder();
 
  }catch(e){
 
