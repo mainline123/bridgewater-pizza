@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bridgewater Pizza Kitchen V6</title>
+<title>Bridgewater Pizza Kitchen V6.1</title>
 
 <style>
 *{box-sizing:border-box}
@@ -316,6 +316,17 @@ footer{
  color:#167b3e;
  font-weight:bold;
 }
+
+button:disabled{
+ opacity:.45;
+ cursor:not-allowed;
+}
+
+#paymentMessage{
+ color:#b50000;
+ font-weight:bold;
+ white-space:normal;
+}
 </style>
 </head>
 
@@ -405,7 +416,7 @@ Sign in
 </div>
 
 <footer>
- VERSION 6 • <span id="connection">Signed out</span> • FREE DELIVERY •
+ VERSION 6.1 • <span id="connection">Signed out</span> • FREE DELIVERY •
  <span id="completedCount">0</span> completed
  • Powered by Virtual Media Masters
 </footer>
@@ -572,30 +583,77 @@ function beep(){
 
 }
 
-async function markPaid(id){
+function blocked(o){
+ return !o.paid && (
+  (o.type==='PICKUP' && o.status===2)
+  ||o.status===3
+ );
+}
+
+function markPaid(id){
 
  const o=orders.find(x=>x.id===id);
 
  if(!o||o.paid)return;
 
- if(!confirm(
- 'Confirm payment of '+
- money(totals(o).total)+
- ' received?'
- ))return;
+ $('fullticket').innerHTML=`
+
+ <h2>CONFIRM PAYMENT</h2>
+
+ <div class="payment">
+  Has the customer paid ${money(totals(o).total)}?
+ </div>
+
+ <p id="paymentMessage" role="status"></p>
+
+ <button id="yesPayment"
+ class="complete"
+ onclick="savePayment(${id})">
+ YES — PAYMENT RECEIVED
+ </button>
+
+ <button id="cancelPayment"
+ onclick="viewOrder(${id})">
+ CANCEL
+ </button>
+
+ `;
+
+ $('overlay').classList.add('open');
+
+}
+
+async function savePayment(id){
+
+ const o=orders.find(x=>x.id===id);
+
+ if(!o||o.paid)return;
+
+ const yes=$('yesPayment');
+ const cancel=$('cancelPayment');
+ const msg=$('paymentMessage');
+
+ yes.disabled=true;
+ cancel.disabled=true;
+
+ msg.textContent='Saving payment...';
 
  try{
 
- await update(ref(db,'orders/'+o.key),{
- paid:true,
- paymentStatus:'Payment received'
- });
+  await update(ref(db,'orders/'+o.key),{
+   paid:true,
+   paymentStatus:'Payment received'
+  });
 
- closeOrder();
+  viewOrder(id);
 
  }catch(e){
 
- alert('Payment update not saved: '+e.code);
+  msg.textContent=
+   'Payment not saved: '+(e.code||e.message);
+
+  yes.disabled=false;
+  cancel.disabled=false;
 
  }
 
@@ -613,9 +671,8 @@ async function advance(id){
 
  if(finishing&&!o.paid){
 
- alert('Confirm payment first.');
- viewOrder(id);
- return;
+  viewOrder(id);
+  return;
 
  }
 
@@ -755,6 +812,7 @@ function viewOrder(id){
   `:""}
 
   <button class="${actionClass(order)}"
+   ${blocked(order)?"disabled":""}
    onclick="advance(${order.id})">
 
    ${actionName(order)}
@@ -846,6 +904,7 @@ function render(){
     <div class="action">
 
      <button class="${actionClass(order)}"
+      ${blocked(order)?"disabled":""}
       onclick="advance(${order.id})">
 
       ${actionName(order)}
@@ -987,7 +1046,8 @@ function updateClock(){
 
 document.addEventListener("keydown",event=>{
 
- if(event.key==="Escape")closeOrder();
+ if(event.key==="Escape" && !$("yesPayment")?.disabled)
+  closeOrder();
 
 });
 
@@ -1040,6 +1100,7 @@ Object.assign(window,{
  viewOrder,
  closeOrder,
  markPaid,
+ savePayment,
  advance
 
 });
