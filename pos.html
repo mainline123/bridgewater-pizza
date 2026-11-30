@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridgewater Pizza | Staff POS</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151515;color:#fff;font:16px Arial,sans-serif}
+header{background:#080808;border-bottom:4px solid #d71920;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:3}
+header img{width:58px;height:58px;object-fit:contain}h1{font-size:22px;margin:0 0 4px}header small{color:#bbb}
+.notice{background:#5a4310;color:#fff1c2;text-align:center;padding:10px;font-size:13px;font-weight:bold}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;max-width:1500px;margin:auto;padding:14px}
+#cats{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}button{border:0;border-radius:8px;padding:11px 14px;background:#d71920;color:#fff;font-weight:bold;cursor:pointer;font-size:15px}
+#cats button{white-space:nowrap;background:#444}#cats button.active{background:#d71920}
+#menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}
+.product{background:#f5f5f5;color:#171717;border-radius:10px;padding:13px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:120px}
+.product h3{font-size:16px;margin:0}.product small{color:#555;line-height:1.3}.product button{width:100%;padding:10px}
+aside{background:#f5f5f5;color:#171717;border-radius:12px;padding:15px;align-self:start;position:sticky;top:100px;max-height:calc(100vh - 115px);overflow:auto}
+aside h2{margin:0 0 12px}label{display:block;font-weight:bold;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #aaa;border-radius:7px;background:#fff;color:#111;font:inherit}
+.cartline{border-bottom:1px solid #ccc;padding:10px 0}.cartline strong{display:block}.cartline small{display:block;color:#555;margin:4px 0}
+.cartline button{padding:6px 10px;font-size:12px;background:#555;margin:2px}
+.totals{border-top:2px solid #bbb;margin-top:10px;padding-top:8px}.total{font-size:25px;font-weight:bold;color:#d71920}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.muted{font-size:12px;color:#555;line-height:1.4}
+#submit{width:100%;font-size:17px;padding:15px;margin-top:8px}#clear{width:100%;background:#555;margin-top:7px}
+#result{font-weight:bold;line-height:1.4;overflow-wrap:anywhere;margin-top:12px}
+dialog{border:0;border-radius:12px;padding:20px;width:min(480px,94vw)}dialog::backdrop{background:#000b}dialog h2{margin-top:0}
+@media(max-width:850px){main{grid-template-columns:1fr}aside{position:static;max-height:none;order:2}#menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><img src="logo.jpg" alt="Bridgewater Pizza logo"><div><h1>Bridgewater Pizza — Staff Register</h1><small>Counter sales · Cash and card · Kitchen orders</small></div></header>
+<div class="notice">DEMONSTRATION MODE — orders are saved as test orders. Do not use for live sales.</div>
+<main>
+<section><div id="cats"></div><div id="menu"></div></section>
+<aside>
+<h2>Current Sale</h2><div id="cart"><p>Your order is empty.</p></div>
+<div class="totals" id="totals"><p>Subtotal: $0.00</p><p>HST (14%): $0.00</p><div class="total">Total: $0.00</div></div>
+<label for="custName">Customer name</label><input id="custName" maxlength="100" placeholder="Walk-in customer">
+<label for="custPhone">Phone (required for test order)</label><input id="custPhone" type="tel" maxlength="40" placeholder="902-555-0100">
+<div class="row"><div><label for="fulfillment">Order type</label><select id="fulfillment"><option>Pickup</option><option>Delivery</option></select></div>
+<div><label for="payment">Payment</label><select id="payment"><option value="Cash">Cash</option><option value="Card">Card — Global terminal</option><option value="Pay on Delivery">Pay on Delivery</option></select></div></div>
+<div id="deliveryFields" hidden><label for="deliveryAddress">Delivery street address *</label><input id="deliveryAddress" autocomplete="street-address" maxlength="200" placeholder="Street number and street name"><label for="deliveryUnit">Apartment / unit (optional)</label><input id="deliveryUnit" maxlength="60" placeholder="Apartment, unit or buzzer"><label for="deliveryCity">Town / community *</label><input id="deliveryCity" maxlength="100" value="Bridgewater"><p class="muted">Confirm the full delivery address with the customer before submitting.</p></div>
+<div id="cashPanel"><label for="tender">Cash received ($)</label><input id="tender" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Enter cash received"><p id="changeDisplay" style="font-weight:bold">Change due: $0.00</p></div>
+<div id="cardPanel" hidden><label style="display:flex;align-items:center;gap:8px"><input id="cardConfirmed" type="checkbox" style="width:auto"> Global terminal approved the card payment (test confirmation)</label></div>
+<label for="notes">Order notes</label><textarea id="notes" rows="2" maxlength="500" placeholder="Optional instructions"></textarea>
+<p class="muted">Card payments are processed separately on the Global terminal. This demo does not verify card approval or record a live payment.</p>
+<p class="muted">For delivery orders paid at the door, choose <strong>Pay on Delivery</strong>. Cash tender is not required.</p><button id="submit">Complete TEST transaction & send to kitchen</button><button id="clear">Clear sale</button><div id="result" role="status"></div><div id="trackingResult" hidden style="margin-top:12px;padding:12px;border:2px solid #13753a;border-radius:8px;background:#fff"><strong>Customer tracking link</strong><p class="muted">For phone orders, copy this link to send to the customer. Automatic SMS is not enabled.</p><input id="trackingLink" readonly aria-label="Customer tracking link" style="font-size:13px"><button id="copyTracking" type="button" style="margin-top:8px;width:100%;background:#13753a">Copy Tracking Link</button><p id="copyStatus" class="muted" role="status"></p></div>
+</aside></main>
+<dialog id="itemDialog"><form id="itemForm"><h2 id="itemName"></h2><p id="itemDesc"></p>
+<label for="size">Size / option</label><select id="size"></select>
+<label for="qty">Quantity</label><input id="qty" type="number" min="1" max="20" value="1">
+<label for="itemNotes">Special instructions</label><textarea id="itemNotes" rows="2" maxlength="300"></textarea>
+<p id="itemPrice" class="total"></p><button type="submit">Add to sale</button><button type="button" id="cancel" style="background:#555">Cancel</button></form></dialog>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import{getAuth,signInAnonymously,inMemoryPersistence,setPersistence}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import{getDatabase,ref,set,serverTimestamp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w",authDomain:"vmm-bridgewater-pizza.firebaseapp.com",databaseURL:"https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com",projectId:"vmm-bridgewater-pizza",storageBucket:"vmm-bridgewater-pizza.firebasestorage.app",messagingSenderId:"577276506621",appId:"1:577276506621:web:44a06827b7baa166ab6994"});
+const auth=getAuth(app),db=getDatabase(app);let guestPromise;
+function trackingToken(){const bytes=crypto.getRandomValues(new Uint8Array(32));return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");}
+async function guest(){if(!guestPromise){await setPersistence(auth,inMemoryPersistence);guestPromise=signInAnonymously(auth)}return(await guestPromise).user}
+const sizes=['9" Small','12" Medium','16" Large','18" XLarge'],products=[],cart=[];
+const pizza=a=>Object.fromEntries(sizes.map((s,i)=>[s,a[i]]));
+function add(cat,name,prices,desc=""){products.push({cat,name,prices,desc})}
+const classic=pizza([1499,1999,2699,3499]),gourmet=pizza([1699,2199,2999,3799]);
+[
+["Works Pizza","Pizza sauce, mozzarella, pepperoni, salami, mushrooms, onions, green peppers and bacon."],
+["Meat Lovers","Pepperoni, salami, bacon, ground beef and Italian sausage."],
+["Canadian Classic","Sweet sauce, double pepperoni, mushrooms and bacon."],
+["Cheese Lovers Pizza","Mozzarella, cheddar, feta and parmesan."],
+["Veggie Pizza","Mushrooms, peppers, tomatoes, onions and olives."],
+["Hawaiian Pizza","Ham and pineapple."],
+["Greek Pizza","Feta, oregano, tomatoes, onions and black olives."],
+["Mediterranean Pizza","Feta, red onions, peppers, tomatoes and black olives."]
+].forEach(([n,d])=>add("Classic Pizza",n,classic,d));
+[
+["Chicken Caesar Pizza","Garlic spread, chicken, mozzarella, cheddar, parmesan, onions, tomatoes, Caesar dressing and bacon."],
+["Specialty Pizza","Pepperoni, mozzarella, onions, hot peppers, green peppers, tomatoes, bacon and ground beef."],
+["Chicken Garlic Fingers","Garlic spread, mozzarella, spicy chicken and mushrooms."],
+["Bubba Donair Pizza","Garlic spread, donair meat, onions, tomatoes and donair sauce."],
+["BBQ Chicken","BBQ sauce, chicken, mushrooms, red onions and green peppers."],
+["Donair Pizza","Donair meat, mozzarella, red onions, tomatoes and donair sauce."]
+].forEach(([n,d])=>add("Gourmet Pizza",n,gourmet,d));
+add("Build Your Own","Cheese Pizza",pizza([1299,1699,1999,2699]),"Choose toppings in special instructions.");
+add("Garlic Fingers","Regular Garlic Fingers",pizza([1199,1599,2299,2699]));
+add("Garlic Fingers","4 Cheese Garlic Fingers",pizza([1599,1999,2599,3299]));
+[
+["Special #1","Any 2 Medium Classic Pizzas",3499],["Special #2","Any 2 Large Classic Pizzas",4699],["Special #4","2 Extra Large Classic Pizzas",5799],
+["Special #5","Two Medium Donairs",2399],["Special #6","Large Pepperoni Pizza",1899],["Special #7","Large Three Topping Pizza",2499],
+["Special #9","2 Medium Classic Pizzas, Medium Garlic Fingers and 2L Pop",4999],["Special #10","Large Pizza and Medium Garlic Fingers",3699]
+].forEach(([n,d,p])=>add("Specials",n,{Deal:p},d));
+add("Donairs","Donair",{Small:1099,Medium:1399,Large:1699,Super:1999});
+add("Donairs","Small Donair Plate",{Regular:1599});add("Donairs","Large Donair Plate",{Regular:1899});
+add("Donairs","Donair Egg Rolls (2)",{Regular:599});add("Donairs","Donair Dippers (6)",{Regular:799},"Includes sauce");
+add("Poutine","Regular Poutine",{Small:899,Large:1199});
+["Donair","Chicken","Hamburger","Bacon"].forEach(n=>add("Poutine",n+" Poutine",{Small:1199,Large:1499}));
+add("Panzerotti","Donair Panzerotti",{Regular:1999},"Oven baked or deep fried");add("Panzerotti","Pizza Panzerotti",{Regular:1999},"Oven baked or deep fried");
+add("Wings","Chicken Wings",{"10 Pieces":1699,"20 Pieces":3099},"Mild, Medium, Hot, BBQ or Honey Garlic");
+add("Nachos",'12" Medium Nachos',{Medium:1899},"Tomatoes, green peppers, black olives, green onions and hot peppers");
+[
+["Onion Rings",999],["Garlic Bread with Cheese",799],["Mozza Sticks & Chips (8 pcs)",1299],["French Fries",799],["Deep Fried Pickles (6 pcs)",999],["Garlic Bites",799],["Jalapeño Poppers",899]
+].forEach(([n,p])=>add("Appetizers",n,{Regular:p}));
+["Pizza Sub","Spicy Chicken Sub","Cold Cuts Sub","Donair Sub","Bubba Donair Sub","Veggie Sub"].forEach(n=>add("Subs",n,{Small:1099,Large:1399}));
+add("Salads","Caesar",{Small:999,Large:1099});add("Salads","Chicken Caesar",{Small:1199,Large:1399});
+[["Chocolate Milk",299],["Can of Pop",199],["Bottle of Pop (591 ml)",299],["2 Litre Pop",499],["Energy Drink",399],["Bottled Water",250]].forEach(([n,p])=>add("Drinks",n,{Regular:p}));
+const $=id=>document.getElementById(id),money=n=>"$"+(n/100).toFixed(2);let current=null;
+$("copyTracking").onclick=async()=>{const link=$("trackingLink").value;if(!link)return;try{await navigator.clipboard.writeText(link);$("copyStatus").textContent="Tracking link copied. Paste it into a message to the customer.";}catch(e){$("trackingLink").focus();$("trackingLink").select();$("copyStatus").textContent="Select and copy the highlighted link (Ctrl+C).";}};
+function amountDue(){const sub=cart.reduce((a,x)=>a+Number(x.qty)*Number(x.unit),0);return sub+Math.round(sub*.14)}
+function updatePayment(){const cash=$("payment").value==="Cash",card=$("payment").value==="Card";$("cashPanel").hidden=!cash;$("cardPanel").hidden=!card;const tender=Math.round(Number($("tender").value)*100);$("changeDisplay").textContent="Change due: "+money(Math.max(0,tender-amountDue()))}
+$("payment").onchange=updatePayment;$("tender").oninput=updatePayment;
+const cats=[...new Set(products.map(p=>p.cat))];
+function showMenu(cat){$("menu").innerHTML="";products.filter(p=>p.cat===cat).forEach(p=>{const card=document.createElement("article");card.className="product";const h=document.createElement("h3");h.textContent=p.name;const d=document.createElement("small");d.textContent=p.desc;const b=document.createElement("button");b.textContent="Add · "+money(Math.min(...Object.values(p.prices)));b.onclick=()=>openItem(p);card.append(h,d,b);$("menu").append(card)})}
+cats.forEach((c,i)=>{const b=document.createElement("button");b.textContent=c;if(!i)b.classList.add("active");b.onclick=()=>{document.querySelectorAll("#cats button").forEach(x=>x.classList.remove("active"));b.classList.add("active");showMenu(c)};$("cats").append(b)});
+function openItem(p){current=p;$("itemName").textContent=p.name;$("itemDesc").textContent=p.desc;$("size").innerHTML=Object.entries(p.prices).map(([s,v])=>`<option value="${s}" data-price="${Number(v)}">${s} — ${money(Number(v))}</option>`).join("");$("qty").value=1;$("itemNotes").value="";price();$("itemDialog").showModal()}
+function selectedUnit(){const opt=$("size").selectedOptions[0];const value=Number(opt?.dataset.price);return Number.isFinite(value)?value:Number(current?.prices?.[$("size").value]);}
+function price(){if(current){const unit=selectedUnit();$("itemPrice").textContent=Number.isFinite(unit)?money(unit*Math.max(1,Number($("qty").value)||1)):"Price unavailable";}}
+$("size").onchange=price;$("qty").oninput=price;$("cancel").onclick=()=>$("itemDialog").close();
+$("itemForm").onsubmit=e=>{e.preventDefault();if(!current)return;const size=$("size").value,unit=selectedUnit(),qty=Math.max(1,Math.min(20,Number($("qty").value)||1));if(!Number.isFinite(unit)||unit<0){alert("The price for this item could not be read. Please cancel and select the item again.");return;}cart.push({id:String(products.indexOf(current)+1),name:current.name,size,qty,unit,choices:[],notes:$("itemNotes").value.trim()});$("itemDialog").close();render()};
+function render(){cart.forEach(x=>{x.qty=Number(x.qty);x.unit=Number(x.unit);});if(cart.some(x=>!Number.isFinite(x.qty)||!Number.isFinite(x.unit))){$("result").textContent="An item price was invalid. Remove that item and add it again.";return;}$("cart").innerHTML="";if(!cart.length)$("cart").innerHTML="<p>Your order is empty.</p>";cart.forEach((x,i)=>{const d=document.createElement("div");d.className="cartline";const s=document.createElement("strong");s.textContent=`${x.qty} × ${x.name} (${x.size})`;const small=document.createElement("small");small.textContent=(x.notes?x.notes+" · ":"")+money(x.qty*x.unit);const minus=document.createElement("button");minus.textContent="−";minus.onclick=()=>{if(x.qty>1)x.qty--;else cart.splice(i,1);render()};const plus=document.createElement("button");plus.textContent="+";plus.onclick=()=>{if(x.qty<20)x.qty++;render()};const del=document.createElement("button");del.textContent="Remove";del.onclick=()=>{cart.splice(i,1);render()};d.append(s,small,minus,plus,del);$("cart").append(d)});const sub=cart.reduce((a,x)=>a+x.qty*x.unit,0),tax=Math.round(sub*.14);$("totals").innerHTML=`<p>Subtotal: ${money(sub)}</p><p>HST (14%): ${money(tax)}</p><div class="total">Total: ${money(sub+tax)}</div>`;updatePayment()}
+function updateFulfillment(){const delivery=$("fulfillment").value==="Delivery";$("deliveryFields").hidden=!delivery;$("deliveryAddress").required=delivery;$("deliveryCity").required=delivery;}
+$("fulfillment").addEventListener("change",updateFulfillment);
+updateFulfillment();
+$("clear").onclick=()=>{if(confirm("Clear this sale?")){cart.length=0;render();$("result").textContent=""}};
+$("submit").onclick=async()=>{
+ const result=$("result"),btn=$("submit");
+ if(!cart.length){result.textContent="Add at least one item.";return}
+ const phone=$("custPhone").value.trim();if(!phone){result.textContent="Enter a phone number for this test order.";return}
+ const isDelivery=$("fulfillment").value==="Delivery";
+ const street=$("deliveryAddress").value.trim(),unit=$("deliveryUnit").value.trim(),city=$("deliveryCity").value.trim();
+ if(isDelivery&&(!street||!city)){result.textContent="Enter the delivery street address and town before completing this order.";$("deliveryAddress").focus();return}
+ const address=isDelivery?[street,unit,city,"Nova Scotia","Canada"].filter(Boolean).join(", "):"";
+ const subtotal=cart.reduce((a,x)=>a+x.qty*x.unit,0),tax=Math.round(subtotal*.14),total=subtotal+tax;
+ const method=$("payment").value,tender=Math.round(Number($("tender").value)*100);
+ if(method==="Cash"&&(!$("tender").value||!Number.isFinite(tender)||tender<total)){result.textContent="Enter cash received equal to or greater than the total.";return}
+ if(method==="Pay on Delivery"&&!isDelivery){result.textContent="Pay on Delivery is only available for delivery orders.";return}
+ if(method==="Card"&&!$("cardConfirmed").checked){result.textContent="Confirm the card payment on the Global terminal before continuing.";return}
+ if(!confirm("Send this DEMONSTRATION transaction to the kitchen? Firebase will still mark it Payment due."))return;
+ btn.disabled=true;result.textContent="Sending test order…";$("trackingResult").hidden=true;$("copyStatus").textContent="";
+ try{
+  const user=await guest(),id=crypto.randomUUID(),token=trackingToken();
+  const paymentNote=method==="Cash"?`POS TEST: Cash tendered ${money(tender)}; change ${money(tender-total)}. Not recorded as paid.`:method==="Card"?"POS TEST: Global card terminal manually confirmed. Not recorded as paid.":"POS TEST: Payment to be collected by driver on delivery.";
+  const notes=[$("notes").value.trim(),paymentNote].filter(Boolean).join(" | ");
+  const customer={name:$("custName").value.trim()||"Walk-in customer",phone,fulfillment:$("fulfillment").value,address,payment:method==="Pay on Delivery"?"delivery":"arrival",paymentMethod:method,notes};
+  const order={id,ownerUid:user.uid,createdAt:new Date().toISOString(),receivedAt:serverTimestamp(),customer,items:JSON.parse(JSON.stringify(cart)),subtotal,tax,total,status:"New",paid:false,paymentStatus:"Payment due",trackingToken:token,demo:true};
+  await set(ref(db,"orders/"+id),order);
+   // Match the online ordering flow: create the public, token-only tracking record.
+   try{await set(ref(db,"tracking/"+token),{orderId:id,status:"New"});}
+   catch(trackErr){console.error("POS tracking initialization failed",trackErr);result.textContent="TEST ORDER SAVED · #"+id.slice(0,8).toUpperCase()+" · but customer tracking could not initialize: "+(trackErr.code||trackErr.message);btn.disabled=false;return;}
+  result.textContent=`TEST TRANSACTION SENT · #${id.slice(0,8).toUpperCase()} · ${money(total)} · ${method}${method==="Cash"?" · Change "+money(tender-total):""}. Firebase payment status: DUE (demo).`;
+  $("trackingLink").value=new URL("track.html?token="+encodeURIComponent(token),location.href).href;
+  $("trackingResult").hidden=false;
+  cart.length=0;$("custName").value="";$("custPhone").value="";$("notes").value="";$("tender").value="";$("cardConfirmed").checked=false;$("deliveryAddress").value="";$("deliveryUnit").value="";render();
+ }catch(err){console.error(err);result.textContent="TEST ORDER NOT SENT: "+(err.code||err.message||String(err))+". Cart preserved. If this says permission-denied, the POS sign-in or Firebase rules must be checked."}
+ finally{btn.disabled=false}
+};
+showMenu(cats[0]);render();
+</script>
+</body>
+</html>
