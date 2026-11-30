@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bridgewater Pizza | Track My Order</title><style>*{box-sizing:border-box}body{margin:0;background:#151515;color:#fff;font:16px Arial,sans-serif}header{background:#090909;border-bottom:4px solid #d71920;padding:22px}main{max-width:650px;margin:30px auto;padding:16px}.card{background:#fff;color:#222;border-radius:14px;padding:24px}h1{font-size:24px;margin:0}h2{margin-top:0}.status{font-size:24px;font-weight:bold;color:#b71720}.steps{padding-left:24px;line-height:2.2}.done{color:#16703d;font-weight:bold}.note{font-size:13px;color:#555}a{color:#b71720}#message{color:#9a1a1a}#map{height:310px;border-radius:10px;margin:12px 0}#gpsPanel[hidden]{display:none}#gpsNote{font-size:13px;color:#555}</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""></head><body><header><h1>Bridgewater Pizza</h1><p>Track My Order · TEST MODE</p></header><main><div class="card"><h2>Your order</h2><p id="orderId"></p><p class="status" id="status">Connecting…</p><ol class="steps" id="steps"></ol><p id="message"></p><section id="gpsPanel" hidden><h3>Live driver location</h3><div id="map"></div><p id="gpsNote" aria-live="polite">Waiting for driver GPS…</p></section><p class="note">This private link shows order status and, during active delivery, the driver’s location if GPS sharing is enabled. Anyone with this link can view that information. TEST MODE: use fictional customer details only.</p><p><a href="index.html">Back to ordering</a></p></div></main><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import {getDatabase,ref,onValue} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js';
+const app=initializeApp({apiKey:'AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w',authDomain:'vmm-bridgewater-pizza.firebaseapp.com',databaseURL:'https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com',projectId:'vmm-bridgewater-pizza',appId:'1:577276506621:web:44a06827b7baa166ab6994'});
+const db=getDatabase(app),$=id=>document.getElementById(id),token=new URLSearchParams(location.search).get('token');
+let stopGpsListener=null,map=null,marker=null,lastGpsTime=0;
+function hideGps(){if(stopGpsListener){stopGpsListener();stopGpsListener=null} $('gpsPanel').hidden=true; if(marker&&map){map.removeLayer(marker);marker=null}}
+function showGps(){
+ $('gpsPanel').hidden=false;
+ if(!map&&window.L){map=L.map('map').setView([44.3786,-64.5188],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map)}
+ setTimeout(()=>map?.invalidateSize(),50);
+ if(!stopGpsListener)stopGpsListener=onValue(ref(db,'deliveryGps/'+token),s=>{
+ const p=s.val();if(!p||!Number.isFinite(p.lat)||!Number.isFinite(p.lng)){ $('gpsNote').textContent='Waiting for driver GPS…';return}
+ const age=Date.now()-Number(p.updatedAt||0);if(age>60000){$('gpsNote').textContent='Driver location is not current (last update over one minute ago).';return}
+ if(map){if(!marker)marker=L.marker([p.lat,p.lng]).addTo(map).bindPopup('Delivery driver');else marker.setLatLng([p.lat,p.lng]);map.setView([p.lat,p.lng],15)}
+ $('gpsNote').textContent='Location updated '+new Date(p.updatedAt).toLocaleTimeString()+'. Approximate GPS accuracy: '+Math.round(p.accuracy||0)+' m.';
+ },e=>{$('gpsNote').textContent='GPS unavailable: '+(e.code||e.message)});
+}
+const states=['New','Preparing','Ready','Out for Delivery','Completed'];
+if(!token||!/^[0-9a-f]{64}$/i.test(token)){$('status').textContent='Invalid tracking link.';}else{
+ onValue(ref(db,'tracking/'+token),snap=>{
+  const o=snap.val();if(!o||!states.includes(o.status)){hideGps();$('status').textContent='Order unavailable';$('message').textContent='This tracking link is unavailable.';return;}
+  $('orderId').textContent='Order #'+String(o.orderId||'').slice(0,8).toUpperCase();
+  $('message').textContent='';if(o.status==='Out for Delivery')showGps();else hideGps();const i=states.indexOf(o.status);$('status').textContent=o.status==='New'?'Order received':o.status;$('steps').replaceChildren();
+  states.forEach((s,n)=>{const li=document.createElement('li');li.textContent=s==='New'?'Order received':s;if(i>=n)li.className='done';$('steps').append(li)});
+ },e=>{$('status').textContent='Unable to load status';$('message').textContent=e.code==='PERMISSION_DENIED'?'Tracking permissions need updating in Firebase.':e.message;});
+}
+</script></body></html>
