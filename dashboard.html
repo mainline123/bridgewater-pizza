@@ -5,40 +5,42 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Bridgewater Pizza | Management</title>
+<title>Bridgewater Pizza | Management V2.1</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#151515;color:#fff;font-family:Arial,sans-serif}
-header{display:flex;align-items:center;gap:20px;background:#080808;padding:20px;border-bottom:4px solid #d71920}
+body{margin:0;background:#151515;color:white;font-family:Arial,sans-serif}
+header{display:flex;align-items:center;gap:20px;padding:20px;background:#080808;border-bottom:4px solid #d71920}
 header img{width:90px;border-radius:10px}
-h1,h2,h3{margin:0 0 12px}
-p{line-height:1.5}
+h1,h2,h3{margin:0 0 14px}
 main{max-width:1600px;margin:auto;padding:24px}
-.muted{color:#aaa}
-.panel,.stat{background:#252525;border-radius:10px;padding:20px;margin-bottom:16px}
+.panel,.stat{background:#252525;border-radius:10px;padding:20px;margin-bottom:18px}
 .login{max-width:440px;margin:50px auto}
-input,select{background:#333;color:white;border:1px solid #666;border-radius:6px;padding:13px;font-size:16px;max-width:100%}
 .login input{display:block;width:100%;margin:12px 0}
-button,.link{display:inline-block;border:0;background:#d71920;color:white;border-radius:7px;padding:13px 18px;font-weight:bold;cursor:pointer;text-decoration:none;font-size:14px}
+input,select{background:#333;color:white;border:1px solid #666;padding:12px;border-radius:6px;font-size:15px}
+button,.link{display:inline-block;background:#d71920;color:white;border:0;border-radius:7px;padding:12px 16px;font-weight:bold;text-decoration:none;cursor:pointer}
 button:disabled{opacity:.5;cursor:default}
 .secondary{background:#444}
+.muted{color:#aaa}
 .green{color:#43c879}
 .yellow{color:#ffda55}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
 .stat{border-top:4px solid #d71920}
 .stat strong{display:block;font-size:29px;margin-top:12px}
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:20px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
+.analytics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:18px}
+.bar{height:12px;background:#444;border-radius:6px;overflow:hidden;margin:8px 0 18px}
+.fill{height:100%;background:#d71920;border-radius:6px}
+.barlabel{display:flex;justify-content:space-between;gap:10px;font-size:14px}
 .tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:850px}
-th,td{padding:13px;text-align:left;border-bottom:1px solid #444}
+table{border-collapse:collapse;width:100%}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #444}
 th{background:#333;color:#ddd}
-.status{font-weight:bold}
+td.num,th.num{text-align:right;white-space:nowrap}
 .New{color:#ff6666}
 .Preparing{color:#ffda55}
 .Ready{color:#43c879}
 .Out-for-Delivery{color:#72b7ff}
 .Completed{color:#aaa}
-details{max-width:420px}
 summary{cursor:pointer;color:#9dccff}
 footer{text-align:center;color:#999;padding:25px;font-size:13px}
 [hidden]{display:none!important}
@@ -47,6 +49,15 @@ main{padding:12px}
 header img{width:65px}
 h1{font-size:22px}
 .stat strong{font-size:24px}
+}
+@media print{
+body,.panel,.stat{background:white;color:black}
+header{background:white;color:black}
+button,.link,.no-print,footer{display:none!important}
+.muted,.yellow,.green{color:#333}
+.panel,.stat{border:1px solid #ccc;break-inside:avoid}
+th{background:#eee;color:black}
+.bar,.fill{print-color-adjust:exact}
 }
 </style>
 </head>
@@ -57,7 +68,7 @@ h1{font-size:22px}
 <div>
 <h1>BRIDGEWATER PIZZA</h1>
 <div class="muted">Restaurant Management System</div>
-<div class="yellow">VERSION 2.0 — TEST RELEASE</div>
+<div class="yellow">VERSION 2.1 — SALES ANALYTICS</div>
 </div>
 </header>
 
@@ -75,13 +86,13 @@ h1{font-size:22px}
 
 <section id="dashboard" hidden>
 
-<div class="toolbar">
+<div class="toolbar no-print">
 <h2>Management Dashboard</h2>
 <span id="connection" class="yellow">Connecting...</span>
 <button id="logout" class="secondary">SIGN OUT</button>
 </div>
 
-<div class="toolbar">
+<div class="toolbar no-print">
 <a class="link" href="index.html" target="_blank" rel="noopener">CUSTOMER WEBSITE</a>
 <a class="link secondary" href="kitchen.html" target="_blank" rel="noopener">KITCHEN DISPLAY</a>
 <a class="link secondary" href="driver-app.html" target="_blank" rel="noopener">DRIVER APP</a>
@@ -98,32 +109,40 @@ h1{font-size:22px}
 
 <div class="panel">
 <h2>Sales Reporting</h2>
-<div class="toolbar">
+<div class="toolbar no-print">
 <button id="today">Today</button>
 <button id="week" class="secondary">This Week</button>
 <button id="month" class="secondary">This Month</button>
+<button id="year" class="secondary">This Year</button>
 <button id="all" class="secondary">All Records</button>
 </div>
+
 <div class="toolbar">
 <label>From <input type="date" id="from"></label>
 <label>To <input type="date" id="to"></label>
 <button id="apply">Apply Dates</button>
-<button id="export" class="secondary">EXPORT CSV</button>
+<button id="export" class="secondary">EXPORT SALES CSV</button>
+<button id="exportProducts" class="secondary">EXPORT PRODUCTS CSV</button>
+<button id="print" class="secondary">PRINT REPORT</button>
 </div>
-<p class="muted">Reporting dates use Halifax time and original order dates. Sales totals include completed orders only.</p>
+
 <label>
-<input type="checkbox" id="includeDemo">
-Include records flagged as demonstration orders
+<input type="checkbox" id="includeDemo" checked>
+Include demonstration orders
 </label>
+
+<p id="reportPeriod" class="muted"></p>
 <p id="reportMessage" class="yellow"></p>
+<p class="muted">Completed orders only. Original order dates in Halifax time.</p>
 </div>
 
 <div class="stats">
-<div class="stat">Completed Sales<strong id="gross">$0.00</strong></div>
 <div class="stat">Sales Before HST<strong id="subtotal">$0.00</strong></div>
 <div class="stat">HST<strong id="tax">$0.00</strong></div>
+<div class="stat">Gross Sales<strong id="gross">$0.00</strong></div>
 <div class="stat">Average Order<strong id="average">$0.00</strong></div>
 <div class="stat">Completed Orders<strong id="reportCount">0</strong></div>
+<div class="stat">Units Sold<strong id="units">0</strong></div>
 </div>
 
 <h2>Payment Reconciliation</h2>
@@ -134,9 +153,72 @@ Include records flagged as demonstration orders
 <div class="stat">Outstanding<strong class="yellow" id="outstanding">$0.00</strong></div>
 </div>
 
+<h2>Product Sales Analytics</h2>
+<p class="muted">Revenue and sales percentages exclude HST. Extras are included in their associated products.</p>
+
+<div class="analytics">
+<div class="panel">
+<h2>Sales by Category</h2>
+<div id="categoryBars"></div>
+</div>
+
+<div>
+<div class="panel">
+<h2>Top 10 Products by Revenue</h2>
+<div id="topProducts"></div>
+</div>
+
+<div class="panel">
+<h2>Pizza Sales by Size</h2>
+<p class="muted">Percentage of individual pizza revenue, excluding specials.</p>
+<div id="pizzaSizes"></div>
+</div>
+
+<div class="panel">
+<h2>Pickup vs Delivery</h2>
+<div id="fulfillmentBars"></div>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>Individual Product Performance</h2>
+
+<div class="toolbar no-print">
+<input id="productSearch" placeholder="Search products">
+<select id="categoryFilter">
+<option value="All">All categories</option>
+</select>
+<select id="productSort">
+<option value="revenue">Highest revenue</option>
+<option value="quantity">Highest quantity</option>
+<option value="lowest">Lowest revenue</option>
+<option value="name">Product name</option>
+</select>
+</div>
+
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Product</th>
+<th>Size</th>
+<th class="num">Qty</th>
+<th class="num">Revenue</th>
+<th class="num">% of Sales</th>
+</tr>
+</thead>
+<tbody id="productTable"></tbody>
+</table>
+</div>
+<p id="productMessage" class="yellow"></p>
+</div>
+
 <div class="panel">
 <h2>Restaurant Orders</h2>
-<div class="toolbar">
+
+<div class="toolbar no-print">
 <input id="search" placeholder="Search order, customer or phone">
 <select id="filter">
 <option value="All">All statuses</option>
@@ -147,6 +229,7 @@ Include records flagged as demonstration orders
 <option value="Out for Delivery">Out for Delivery</option>
 <option value="Completed">Completed</option>
 </select>
+
 <select id="type">
 <option value="All">All order types</option>
 <option value="Delivery">Delivery</option>
@@ -157,7 +240,7 @@ Include records flagged as demonstration orders
 <p id="recordCount" class="muted"></p>
 
 <div class="tablewrap">
-<table>
+<table style="min-width:850px">
 <thead>
 <tr>
 <th>Order</th>
@@ -188,23 +271,15 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
-getAuth,
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged,
-setPersistence,
-browserSessionPersistence
+getAuth,signInWithEmailAndPassword,signOut,
+onAuthStateChanged,setPersistence,browserSessionPersistence
 }
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
-import {
-getDatabase,
-ref,
-onValue
-}
+import {getDatabase,ref,onValue}
 from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-const firebaseConfig={
+const app=initializeApp({
 apiKey:"AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w",
 authDomain:"vmm-bridgewater-pizza.firebaseapp.com",
 databaseURL:"https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com",
@@ -212,26 +287,25 @@ projectId:"vmm-bridgewater-pizza",
 storageBucket:"vmm-bridgewater-pizza.firebasestorage.app",
 messagingSenderId:"577276506621",
 appId:"1:577276506621:web:44a06827b7baa166ab6994"
-};
+});
 
-const MANAGER_UID="eFyyMwbYMJMTUkP0kYKCrOi1PZk1";
-
-const app=initializeApp(firebaseConfig);
 const auth=getAuth(app);
 const db=getDatabase(app);
+const MANAGER_UID="eFyyMwbYMJMTUkP0kYKCrOi1PZk1";
 
 const $=id=>document.getElementById(id);
-
 let orders=[];
+let products=[];
+let report=[];
+let netSales=0;
 let connected=false;
 let loaded=false;
 let stopOrders=null;
 let stopConnection=null;
 
-const money=cents=>
-new Intl.NumberFormat("en-CA",{
+const money=n=>new Intl.NumberFormat("en-CA",{
 style:"currency",currency:"CAD"
-}).format(cents/100);
+}).format(n/100);
 
 const safe=value=>String(value??"").replace(
 /[&<>"']/g,
@@ -239,70 +313,158 @@ c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 '"':"&quot;","'":"&#39;"}[c])
 );
 
+const percent=(n,total)=>total>0?n/total*100:0;
+const pct=(n,total)=>percent(n,total).toFixed(2)+"%";
+
+function values(value){
+return value&&typeof value==="object"
+?Object.values(value).filter(v=>v!=null):[];
+}
+
+const categoryNames={
+
+"Classic Pizza":[
+"Works Pizza","Meat Lovers","Canadian Classic",
+"Cheese Lovers Pizza","Veggie Pizza","Hawaiian Pizza",
+"Greek Pizza","Mediterranean Pizza"
+],
+
+"Gourmet Pizza":[
+"Chicken Caesar Pizza","Specialty Pizza",
+"Chicken Garlic Fingers","Bubba Donair Pizza",
+"BBQ Chicken","Donair Pizza"
+],
+
+"Build Your Own":["Cheese Pizza"],
+
+"Garlic Fingers":[
+"Regular Garlic Fingers","4 Cheese Garlic Fingers"
+],
+
+"Specials":Array.from({length:12},(_,i)=>"Special #"+(i+1)),
+
+"Donairs":[
+"Donair","Small Donair Plate","Large Donair Plate",
+"Donair Egg Rolls (2)","Donair Dippers (6)"
+],
+
+"Poutine":[
+"Regular Poutine","Donair Loaded Poutine",
+"Chicken Loaded Poutine","Hamburger Loaded Poutine",
+"Bacon Loaded Poutine"
+],
+
+"Panzerotti":["Donair Panzerotti","Pizza Panzerotti"],
+
+"Wings":["Chicken Wings"],
+
+"Nachos":['12" Medium Nachos'],
+
+"Appetizers":[
+"Onion Rings","Garlic Bread with Cheese",
+"Mozza Sticks & Chips (8 pcs)","French Fries",
+"Deep Fried Pickles (6 pcs)","Garlic Bites",
+"Jalapeño Poppers"
+],
+
+"Subs":[
+"Pizza Sub","Spicy Chicken Sub","Cold Cuts Sub",
+"Donair Sub","Bubba Donair Sub","Veggie Sub"
+],
+
+"Salads":["Caesar","Chicken Caesar"],
+
+"Drinks":[
+"Chocolate Milk","Can of Pop","Bottle of Pop (591 ml)",
+"2 Litre Pop","Energy Drink","Bottled Water"
+],
+
+"Fish & Chips":[
+"1 Piece Fish & Chips","2 Pieces Fish & Chips",
+"3 Pieces Fish & Chips","Family Pack 8 Pieces Fish & Chips"
+],
+
+"Chicken & Chips":[
+"2 Pieces Chicken & Chips","3 Pieces Chicken & Chips",
+"5 Pieces Chicken & Chips","Family Pack 10 Pieces Chicken & Chips"
+],
+
+"Chicken Fingers":[
+"3 Pieces Chicken Fingers","5 Pieces Chicken Fingers"
+]
+
+};
+
+const categoryMap=new Map();
+
+Object.entries(categoryNames).forEach(([category,names])=>{
+names.forEach(name=>categoryMap.set(name.toLowerCase(),category));
+});
+
+function getCategory(item){
+return categoryMap.get(String(item.name||"").trim().toLowerCase())
+||"Unclassified";
+}
+
+Object.keys(categoryNames).concat("Unclassified").forEach(c=>{
+$("categoryFilter").append(new Option(c,c));
+});
+
 function dateKey(value){
 
-const date=new Date(value);
+if(value===undefined||value===null||value==="")return "";
 
+const date=new Date(value);
 if(!Number.isFinite(date.getTime()))return "";
 
 const parts=new Intl.DateTimeFormat("en-CA",{
 timeZone:"America/Halifax",
-year:"numeric",
-month:"2-digit",
-day:"2-digit"
+year:"numeric",month:"2-digit",day:"2-digit"
 }).formatToParts(date);
 
 const part=type=>parts.find(p=>p.type===type)?.value;
-
 return `${part("year")}-${part("month")}-${part("day")}`;
 
 }
 
-function orderDate(order){
-return dateKey(order.createdAt||order.receivedAt);
+function orderDate(o){
+return dateKey(o.createdAt)||dateKey(o.receivedAt);
 }
 
-function validAmounts(order){
+function validAmounts(o){
 return ["subtotal","tax","total"].every(
-k=>Number.isSafeInteger(order[k])&&order[k]>=0
-)&&order.total===order.subtotal+order.tax;
+k=>Number.isSafeInteger(o[k])&&o[k]>=0
+)&&o.total===o.subtotal+o.tax;
 }
 
-function values(value){
-return value&&typeof value==="object"
-?Object.values(value).filter(v=>v!=null)
-:[];
-}
-
-function paymentGroup(order){
-
-if(order.paid!==true)return "Outstanding";
-if(order.paymentMethod==="Cash")return "Cash";
-if(order.paymentMethod==="Card")return "Card";
+function paymentGroup(o){
+if(o.paid!==true)return "Outstanding";
+if(o.paymentMethod==="Cash")return "Cash";
+if(o.paymentMethod==="Card")return "Card";
 return "Paid — Method Unknown";
-
 }
 
 function includedOrders(){
-return orders.filter(
-o=>$("includeDemo").checked||o.demo!==true
-);
+return orders.filter(o=>$("includeDemo").checked||o.demo!==true);
+}
+
+function invalidRange(){
+return !!($("from").value&&$("to").value&&
+$("from").value>$("to").value);
 }
 
 function selectedOrders(){
+
+if(invalidRange())return [];
 
 const from=$("from").value;
 const to=$("to").value;
 
 return includedOrders().filter(o=>{
-
 const day=orderDate(o);
-
 if(!from&&!to)return true;
 if(!day)return false;
-
 return (!from||day>=from)&&(!to||day<=to);
-
 });
 
 }
@@ -318,18 +480,13 @@ $("to").value="";
 
 $("to").value=today;
 
-if(mode==="today"){
-$("from").value=today;
-}
-
-if(mode==="month"){
-$("from").value=today.slice(0,7)+"-01";
-}
+if(mode==="today")$("from").value=today;
+if(mode==="month")$("from").value=today.slice(0,7)+"-01";
+if(mode==="year")$("from").value=today.slice(0,4)+"-01-01";
 
 if(mode==="week"){
 const date=new Date(today+"T12:00:00Z");
-const offset=(date.getUTCDay()+6)%7;
-date.setUTCDate(date.getUTCDate()-offset);
+date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
 $("from").value=date.toISOString().slice(0,10);
 }
 
@@ -339,44 +496,204 @@ render();
 
 }
 
+function addGroup(map,key,revenue,qty=0){
+
+if(!map.has(key)){
+map.set(key,{name:key,revenue:0,qty:0});
+}
+
+const row=map.get(key);
+row.revenue+=revenue;
+row.qty+=qty;
+
+}
+
+function sorted(map){
+return [...map.values()].sort((a,b)=>b.revenue-a.revenue);
+}
+
+function drawBars(id,rows,total){
+
+$(id).innerHTML=rows.length?rows.map(row=>`
+
+<div class="barlabel">
+<strong>${safe(row.name)}</strong>
+<span>${money(row.revenue)} · ${pct(row.revenue,total)}</span>
+</div>
+<div class="bar">
+<div class="fill" style="width:${Math.max(0,Math.min(100,percent(row.revenue,total)))}%"></div>
+</div>
+
+`).join(""):'<p class="muted">No sales in this period.</p>';
+
+}
+
+function calculateProducts(){
+
+const productMap=new Map();
+const categories=new Map();
+const top=new Map();
+const sizes=new Map();
+const fulfillment=new Map();
+
+let units=0;
+let allocated=0;
+let unmatched=0;
+let badOrders=0;
+
+for(const order of report){
+
+const type=["Pickup","Delivery"].includes(order.customer?.fulfillment)
+?order.customer.fulfillment:"Unknown";
+
+addGroup(fulfillment,type,order.subtotal,1);
+
+const items=values(order.items);
+
+const valid=items.length>0&&items.every(item=>
+typeof item.name==="string"&&item.name.trim()!==""&&
+Number.isSafeInteger(item.qty)&&item.qty>0&&
+Number.isSafeInteger(item.unit)&&item.unit>=0&&
+Number.isSafeInteger(item.qty*item.unit)
+);
+
+const lineTotal=valid?items.reduce(
+(sum,item)=>sum+item.qty*item.unit,0
+):0;
+
+if(!valid||lineTotal!==order.subtotal){
+
+badOrders++;
+unmatched+=order.subtotal;
+continue;
+
+}
+
+for(const item of items){
+
+const revenue=item.qty*item.unit;
+const category=getCategory(item);
+const name=item.name.trim();
+const size=String(item.size||"Not recorded");
+
+const key=JSON.stringify([category,name,size]);
+
+if(!productMap.has(key)){
+productMap.set(key,{
+category,name,size,qty:0,revenue:0
+});
+}
+
+const product=productMap.get(key);
+product.qty+=item.qty;
+product.revenue+=revenue;
+
+allocated+=revenue;
+units+=item.qty;
+
+addGroup(categories,category,revenue,item.qty);
+addGroup(top,name,revenue,item.qty);
+
+if(["Classic Pizza","Gourmet Pizza","Build Your Own"].includes(category)){
+addGroup(sizes,size,revenue,item.qty);
+}
+
+}
+
+}
+
+products=[...productMap.values()];
+
+$("units").textContent=units;
+
+if(unmatched>0){
+addGroup(categories,"Unallocated revenue",unmatched);
+}
+
+drawBars("categoryBars",sorted(categories),netSales);
+drawBars("topProducts",sorted(top).slice(0,10),netSales);
+
+const pizzaRevenue=[...sizes.values()].reduce(
+(sum,row)=>sum+row.revenue,0
+);
+
+drawBars("pizzaSizes",sorted(sizes),pizzaRevenue);
+drawBars("fulfillmentBars",sorted(fulfillment),netSales);
+
+$("productMessage").textContent=badOrders?
+`${badOrders} completed orders have missing or inconsistent item details. ${money(unmatched)} is unallocated. Product percentages still use total completed sales.`
+:`Product revenue reconciles to ${money(allocated)} in sales before HST.`;
+
+renderProductTable();
+
+}
+
+function renderProductTable(){
+
+const query=$("productSearch").value.trim().toLowerCase();
+const category=$("categoryFilter").value;
+const sort=$("productSort").value;
+
+const rows=products.filter(p=>
+(category==="All"||category===p.category)&&
+[p.name,p.size,p.category].join(" ").toLowerCase().includes(query)
+);
+
+rows.sort((a,b)=>{
+
+if(sort==="quantity")return b.qty-a.qty;
+if(sort==="lowest")return a.revenue-b.revenue;
+if(sort==="name")return a.name.localeCompare(b.name);
+
+return b.revenue-a.revenue;
+
+});
+
+$("productTable").innerHTML=rows.length?
+rows.map(p=>`
+
+<tr>
+<td>${safe(p.category)}</td>
+<td>${safe(p.name)}</td>
+<td>${safe(p.size)}</td>
+<td class="num">${p.qty}</td>
+<td class="num">${money(p.revenue)}</td>
+<td class="num">${pct(p.revenue,netSales)}</td>
+</tr>
+
+`).join(""):'<tr><td colspan="6">No matching product sales.</td></tr>';
+
+}
+
 function render(){
 
 if(auth.currentUser?.uid!==MANAGER_UID)return;
 
 const today=dateKey(Date.now());
-
 const included=includedOrders();
 
-$("newCount").textContent=
-included.filter(o=>o.status==="New").length;
+$("newCount").textContent=included.filter(o=>o.status==="New").length;
+$("preparingCount").textContent=included.filter(o=>o.status==="Preparing").length;
+$("readyCount").textContent=included.filter(o=>o.status==="Ready").length;
+$("deliveryCount").textContent=included.filter(o=>o.status==="Out for Delivery").length;
 
-$("preparingCount").textContent=
-included.filter(o=>o.status==="Preparing").length;
+$("completedCount").textContent=included.filter(
+o=>o.status==="Completed"&&orderDate(o)===today
+).length;
 
-$("readyCount").textContent=
-included.filter(o=>o.status==="Ready").length;
-
-$("deliveryCount").textContent=
-included.filter(o=>o.status==="Out for Delivery").length;
-
-$("completedCount").textContent=
-included.filter(o=>o.status==="Completed"&&orderDate(o)===today).length;
-
-const invalidRange=$("from").value&&$("to").value&&
-$("from").value>$("to").value;
-
-const selected=invalidRange?[]:selectedOrders();
-
+const selected=selectedOrders();
 const completed=selected.filter(o=>o.status==="Completed");
-const report=completed.filter(validAmounts);
+
+report=completed.filter(validAmounts);
 
 const sum=key=>report.reduce((total,o)=>total+o[key],0);
 
+netSales=sum("subtotal");
 const gross=sum("total");
 
-$("gross").textContent=money(gross);
-$("subtotal").textContent=money(sum("subtotal"));
+$("subtotal").textContent=money(netSales);
 $("tax").textContent=money(sum("tax"));
+$("gross").textContent=money(gross);
 $("average").textContent=money(report.length?gross/report.length:0);
 $("reportCount").textContent=completed.length;
 
@@ -392,23 +709,30 @@ $("outstanding").textContent=money(paymentTotal("Outstanding"));
 const demoCount=orders.filter(o=>o.demo===true).length;
 const invalidCount=completed.length-report.length;
 
+$("reportPeriod").textContent=
+`Reporting period: ${$("from").value||"Beginning"} to ${$("to").value||"Latest"} — ${$("includeDemo").checked?"Test records included":"Test records excluded"}`;
+
 $("reportMessage").textContent=[
-!loaded?"Order data not yet available.":"",
-invalidRange?"The start date must precede the end date.":"",
-!$("includeDemo").checked&&demoCount?
-`${demoCount} demonstration records excluded.`:"",
-invalidCount?
-`${invalidCount} completed records have invalid amounts and are excluded from financial totals.`:"",
-!connected?"Offline — displayed records may be outdated.":""
+!loaded?"Waiting for order data.":"",
+invalidRange()?"Invalid date range.":"",
+$("includeDemo").checked?"TEST RECORDS INCLUDED — Not actual business revenue.":"",
+!$("includeDemo").checked&&demoCount?`${demoCount} test records excluded.`:"",
+invalidCount?`${invalidCount} orders excluded from financial totals due to invalid amounts.`:"",
+!connected?"Offline — records may be outdated.":""
 ].filter(Boolean).join(" ");
 
-$("export").disabled=!connected||!loaded||!!invalidRange;
+const disabled=!loaded||!connected||invalidRange();
 
-renderTable(selected);
+$("export").disabled=disabled;
+$("exportProducts").disabled=disabled;
+$("print").disabled=disabled;
+
+calculateProducts();
+renderOrders(selected);
 
 }
 
-function renderTable(selected){
+function renderOrders(selected){
 
 const query=$("search").value.trim().toLowerCase();
 const filter=$("filter").value;
@@ -416,57 +740,44 @@ const type=$("type").value;
 
 const visible=selected.filter(o=>{
 
-const customer=o.customer||{};
+const c=o.customer||{};
 
-const matchSearch=[
-o.id,customer.name,customer.phone
-].join(" ").toLowerCase().includes(query);
-
-const matchStatus=
-filter==="All"||
-(filter==="Active"&&o.status!=="Completed")||
-filter===o.status;
-
-return matchSearch&&matchStatus&&
-(type==="All"||customer.fulfillment===type);
+return [o.id,c.name,c.phone].join(" ").toLowerCase().includes(query)
+&&(filter==="All"||(filter==="Active"&&o.status!=="Completed")||filter===o.status)
+&&(type==="All"||c.fulfillment===type);
 
 });
 
-$("recordCount").textContent=
-`${visible.length} matching orders`;
+$("recordCount").textContent=`${visible.length} matching orders`;
 
-$("orders").innerHTML=visible.length?
-visible.map(o=>{
+$("orders").innerHTML=visible.length?visible.map(o=>{
 
 const c=o.customer||{};
 const status=String(o.status||"Unknown");
-const statusClass=[
-"New","Preparing","Ready","Out for Delivery","Completed"
-].includes(status)?status.replaceAll(" ","-"):"";
+
+const statusClass=["New","Preparing","Ready","Out for Delivery","Completed"]
+.includes(status)?status.replaceAll(" ","-"):"";
 
 const date=new Date(o.createdAt||o.receivedAt);
 
 const time=Number.isFinite(date.getTime())?
-date.toLocaleString("en-CA",{timeZone:"America/Halifax"}):
-"Unknown";
+date.toLocaleString("en-CA",{timeZone:"America/Halifax"}):"Unknown";
 
 const items=values(o.items).map(i=>`
-<p>
-<strong>${safe(i.qty)} × ${safe(i.name)}</strong>
+<p><strong>${safe(i.qty)} × ${safe(i.name)}</strong>
 ${safe(i.size)}<br>
 ${safe(values(i.choices).join(", "))}<br>
-${safe(i.notes)}
-</p>
+${safe(i.notes)}</p>
 `).join("");
 
 return `
 <tr>
-<td>#${safe(String(o.id).slice(-8).toUpperCase())}
+<td>#${safe(String(o.id).slice(0,8).toUpperCase())}
 ${o.demo===true?"<br><small>TEST</small>":""}</td>
 <td>${safe(time)}</td>
 <td>${safe(c.name)}</td>
 <td>${safe(c.fulfillment)}</td>
-<td class="status ${statusClass}">${safe(status)}</td>
+<td class="${statusClass}">${safe(status)}</td>
 <td>${validAmounts(o)?money(o.total):"Review"}</td>
 <td>${safe(paymentGroup(o))}</td>
 <td>
@@ -483,33 +794,9 @@ ${items}
 </tr>
 `;
 
-}).join(""):
-'<tr><td colspan="8">No matching orders.</td></tr>';
+}).join(""):'<tr><td colspan="8">No matching orders.</td></tr>';
 
 }
-
-function exportCSV(){
-
-if(!connected||!loaded||auth.currentUser?.uid!==MANAGER_UID)return;
-
-const records=selectedOrders().filter(
-o=>o.status==="Completed"&&validAmounts(o)
-);
-
-const rows=[
-["Order ID","Order Date","Type","Subtotal CAD","HST CAD",
-"Total CAD","Payment","Demo"],
-...records.map(o=>[
-o.id,
-orderDate(o),
-o.customer?.fulfillment||"",
-(o.subtotal/100).toFixed(2),
-(o.tax/100).toFixed(2),
-(o.total/100).toFixed(2),
-paymentGroup(o),
-o.demo===true?"Yes":"No"
-])
-];
 
 function csvCell(value){
 
@@ -523,6 +810,11 @@ return '"'+text.replaceAll('"','""')+'"';
 
 }
 
+function downloadCSV(rows,name){
+
+if(!connected||!loaded||invalidRange()||
+auth.currentUser?.uid!==MANAGER_UID)return;
+
 const csv=rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
 
 const blob=new Blob(["\uFEFF",csv],{
@@ -531,12 +823,69 @@ type:"text/csv;charset=utf-8"
 
 const url=URL.createObjectURL(blob);
 const a=document.createElement("a");
+
 a.href=url;
-a.download="Bridgewater-Pizza-Sales-"+dateKey(Date.now())+".csv";
+a.download=name+"-"+dateKey(Date.now())+".csv";
+
 document.body.appendChild(a);
 a.click();
 a.remove();
+
 setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+}
+
+function exportSales(){
+
+downloadCSV([
+["Order ID","Order Date","Type","Subtotal CAD","HST CAD",
+"Total CAD","Payment","Demo"],
+
+...report.map(o=>[
+o.id,orderDate(o),o.customer?.fulfillment||"",
+(o.subtotal/100).toFixed(2),
+(o.tax/100).toFixed(2),
+(o.total/100).toFixed(2),
+paymentGroup(o),
+o.demo===true?"Yes":"No"
+])
+
+],"Bridgewater-Pizza-Sales");
+
+}
+
+function exportProductSales(){
+
+const rows=[
+["Category","Product","Size","Quantity","Revenue Before HST CAD",
+"Percentage of Sales","From","To","Demo Included"],
+
+...[...products].sort((a,b)=>b.revenue-a.revenue).map(p=>[
+p.category,p.name,p.size,p.qty,
+(p.revenue/100).toFixed(2),
+pct(p.revenue,netSales),
+$("from").value||"Beginning",
+$("to").value||"Latest",
+$("includeDemo").checked?"Yes":"No"
+])
+];
+
+const allocated=products.reduce((sum,p)=>sum+p.revenue,0);
+const unmatched=netSales-allocated;
+
+if(unmatched>0){
+rows.push([
+"Unallocated","Missing or inconsistent item details","",
+"",
+(unmatched/100).toFixed(2),
+pct(unmatched,netSales),
+$("from").value||"Beginning",
+$("to").value||"Latest",
+$("includeDemo").checked?"Yes":"No"
+]);
+}
+
+downloadCSV(rows,"Bridgewater-Pizza-Product-Sales");
 
 }
 
@@ -547,10 +896,16 @@ if(stopConnection)stopConnection();
 
 stopOrders=null;
 stopConnection=null;
+
 orders=[];
+products=[];
+report=[];
+netSales=0;
 loaded=false;
 connected=false;
+
 $("orders").replaceChildren();
+$("productTable").replaceChildren();
 
 }
 
@@ -602,7 +957,9 @@ return;
 $("loginMessage").textContent="";
 $("login").hidden=true;
 $("dashboard").hidden=false;
+
 $("connection").textContent="Connecting...";
+
 setRange("today");
 
 stopConnection=onValue(
@@ -614,8 +971,7 @@ connected=snapshot.val()===true;
 $("connection").textContent=
 connected?"● FIREBASE ONLINE":"● OFFLINE";
 
-$("connection").className=
-connected?"green":"yellow";
+$("connection").className=connected?"green":"yellow";
 
 render();
 
@@ -657,12 +1013,15 @@ $("reportMessage").textContent=
 });
 
 $("logout").onclick=()=>signOut(auth);
-$("today").onclick=()=>setRange("today");
-$("week").onclick=()=>setRange("week");
-$("month").onclick=()=>setRange("month");
-$("all").onclick=()=>setRange("all");
+
+["today","week","month","year","all"].forEach(
+mode=>$(mode).onclick=()=>setRange(mode)
+);
+
 $("apply").onclick=render;
-$("export").onclick=exportCSV;
+$("export").onclick=exportSales;
+$("exportProducts").onclick=exportProductSales;
+$("print").onclick=()=>window.print();
 
 $("includeDemo").onchange=render;
 $("search").oninput=render;
@@ -670,6 +1029,10 @@ $("filter").onchange=render;
 $("type").onchange=render;
 $("from").onchange=render;
 $("to").onchange=render;
+
+$("productSearch").oninput=renderProductTable;
+$("categoryFilter").onchange=renderProductTable;
+$("productSort").onchange=renderProductTable;
 
 </script>
 </body>
