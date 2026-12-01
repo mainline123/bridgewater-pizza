@@ -4,60 +4,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>Bridgewater Pizza | Management V2.1</title>
+<title>Bridgewater Pizza | Order Online</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#151515;color:white;font-family:Arial,sans-serif}
-header{display:flex;align-items:center;gap:20px;padding:20px;background:#080808;border-bottom:4px solid #d71920}
-header img{width:90px;border-radius:10px}
-h1,h2,h3{margin:0 0 14px}
-main{max-width:1600px;margin:auto;padding:24px}
-.panel,.stat{background:#252525;border-radius:10px;padding:20px;margin-bottom:18px}
-.login{max-width:440px;margin:50px auto}
-.login input{display:block;width:100%;margin:12px 0}
-input,select{background:#333;color:white;border:1px solid #666;padding:12px;border-radius:6px;font-size:15px}
-button,.link{display:inline-block;background:#d71920;color:white;border:0;border-radius:7px;padding:12px 16px;font-weight:bold;text-decoration:none;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-.secondary{background:#444}
-.muted{color:#aaa}
-.green{color:#43c879}
-.yellow{color:#ffda55}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
-.stat{border-top:4px solid #d71920}
-.stat strong{display:block;font-size:29px;margin-top:12px}
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px}
-.analytics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,450px),1fr));gap:18px}
-.bar{height:12px;background:#444;border-radius:6px;overflow:hidden;margin:8px 0 18px}
-.fill{height:100%;background:#d71920;border-radius:6px}
-.barlabel{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%}
-th,td{padding:12px;text-align:left;border-bottom:1px solid #444}
-th{background:#333;color:#ddd}
-td.num,th.num{text-align:right;white-space:nowrap}
-.New{color:#ff6666}
-.Preparing{color:#ffda55}
-.Ready{color:#43c879}
-.Out-for-Delivery{color:#72b7ff}
-.Completed{color:#aaa}
-summary{cursor:pointer;color:#9dccff}
-footer{text-align:center;color:#999;padding:25px;font-size:13px}
-[hidden]{display:none!important}
-@media(max-width:600px){
-main{padding:12px}
-header img{width:65px}
-h1{font-size:22px}
-.stat strong{font-size:24px}
-}
-@media print{
-body,.panel,.stat{background:white;color:black}
-header{background:white;color:black}
-button,.link,.no-print,footer{display:none!important}
-.muted,.yellow,.green{color:#333}
-.panel,.stat{border:1px solid #ccc;break-inside:avoid}
-th{background:#eee;color:black}
-.bar,.fill{print-color-adjust:exact}
+body{margin:0;background:#161616;color:white;font:16px Arial,sans-serif}
+header{padding:24px;display:flex;align-items:center;gap:20px;background:#080808;border-bottom:4px solid #d71920}
+header img{width:110px}
+h1,h2,h3,p{margin:0 0 12px}
+small{color:#bbb}
+nav{position:sticky;top:0;background:#222;display:flex;gap:8px;overflow:auto;padding:12px;z-index:2}
+button,select,input,textarea{font:inherit;border-radius:8px;padding:11px;border:1px solid #aaa}
+button{cursor:pointer;background:#c71920;color:white;border:0;font-weight:bold}
+button:hover{background:#a41016}
+button.secondary{background:#444}
+nav button{white-space:nowrap}
+main{max-width:1400px;margin:auto;padding:20px;display:grid;grid-template-columns:1fr 350px;gap:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.item,aside,dialog{background:#f5f5f5;color:#171717;border-radius:12px;padding:16px}
+.item{display:flex;flex-direction:column;gap:8px}
+.item p{font-size:14px;color:#555;flex:1}
+.price{color:#b91520;font-weight:bold;font-size:22px}
+aside{align-self:start;position:sticky;top:80px}
+label{display:block;margin:10px 0}
+input:not([type=checkbox]),select,textarea{width:100%;background:white;color:#111}
+dialog{width:min(560px,95vw);max-height:90vh;overflow:auto;border:0}
+dialog::backdrop{background:#000b}
+.line{border-bottom:1px solid #ccc;padding:10px 0}
+.notice{background:#333;padding:12px;margin:12px;border-radius:8px;text-align:center}
+footer{padding:24px;text-align:center;color:#bbb}
+#result{margin-top:15px;color:#16783c;font-weight:bold}
+#confirmation{display:none;background:#fff;color:#171717;border:2px solid #21884a;border-radius:12px;padding:20px;margin-top:16px}
+#confirmation h2{color:#176c38}
+#confirmation .order-id{font-weight:bold;margin:12px 0}
+#confirmation button{width:100%;margin-top:12px}
+#totals{padding:15px 0;border-bottom:1px solid #ccc}
+@media(max-width:800px){
+main{grid-template-columns:1fr}
+aside{position:static}
+header img{width:80px}
 }
 </style>
 </head>
@@ -66,973 +50,595 @@ th{background:#eee;color:black}
 <header>
 <img src="logo.jpg" alt="Bridgewater Pizza">
 <div>
-<h1>BRIDGEWATER PIZZA</h1>
-<div class="muted">Restaurant Management System</div>
-<div class="yellow">VERSION 2.1 — SALES ANALYTICS</div>
+<h1>Bridgewater Pizza</h1>
+<p>Fresh favourites. Order your way.</p>
+<small>487 Upper Branch Rd, Bridgewater, NS</small>
+<br>
+<small>902-530-8888</small>
 </div>
 </header>
 
-<main>
+<div class="notice">
+TEST MODE — Use fictional customer details only.
+Free delivery. Pay at the store or at your door.
+Orders are not yet open to the public.
+</div>
 
-<section id="login" class="panel login">
-<h2>Manager Sign In</h2>
-<form id="loginForm">
-<input id="email" type="email" placeholder="Manager email" autocomplete="username" required>
-<input id="password" type="password" placeholder="Password" autocomplete="current-password" required>
-<button id="loginButton" type="submit">SIGN IN</button>
-</form>
-<p id="loginMessage" class="yellow" role="status"></p>
+<nav id="nav"></nav>
+
+<main>
+<section>
+<h2 id="category"></h2>
+<div class="grid" id="menu"></div>
 </section>
 
-<section id="dashboard" hidden>
+<aside>
+<h2>Your order</h2>
+<div id="cart"></div>
+<div id="totals"></div>
 
-<div class="toolbar no-print">
-<h2>Management Dashboard</h2>
-<span id="connection" class="yellow">Connecting...</span>
-<button id="logout" class="secondary">SIGN OUT</button>
-</div>
-
-<div class="toolbar no-print">
-<a class="link" href="index.html" target="_blank" rel="noopener">CUSTOMER WEBSITE</a>
-<a class="link secondary" href="kitchen.html" target="_blank" rel="noopener">KITCHEN DISPLAY</a>
-<a class="link secondary" href="driver-app.html" target="_blank" rel="noopener">DRIVER APP</a>
-</div>
-
-<h2>Live Restaurant Activity</h2>
-<div class="stats">
-<div class="stat">New Orders<strong id="newCount">0</strong></div>
-<div class="stat">Preparing<strong id="preparingCount">0</strong></div>
-<div class="stat">Ready<strong id="readyCount">0</strong></div>
-<div class="stat">Out for Delivery<strong id="deliveryCount">0</strong></div>
-<div class="stat">Completed Today<strong id="completedCount">0</strong></div>
-</div>
-
-<div class="panel">
-<h2>Sales Reporting</h2>
-<div class="toolbar no-print">
-<button id="today">Today</button>
-<button id="week" class="secondary">This Week</button>
-<button id="month" class="secondary">This Month</button>
-<button id="year" class="secondary">This Year</button>
-<button id="all" class="secondary">All Records</button>
-</div>
-
-<div class="toolbar">
-<label>From <input type="date" id="from"></label>
-<label>To <input type="date" id="to"></label>
-<button id="apply">Apply Dates</button>
-<button id="export" class="secondary">EXPORT SALES CSV</button>
-<button id="exportProducts" class="secondary">EXPORT PRODUCTS CSV</button>
-<button id="print" class="secondary">PRINT REPORT</button>
-</div>
-
-<label>
-<input type="checkbox" id="includeDemo" checked>
-Include demonstration orders
+<form id="checkout">
+<label>Name
+<input name="name" required maxlength="100">
 </label>
 
-<p id="reportPeriod" class="muted"></p>
-<p id="reportMessage" class="yellow"></p>
-<p class="muted">Completed orders only. Original order dates in Halifax time.</p>
-</div>
+<label>Phone
+<input name="phone" type="tel" required maxlength="40">
+</label>
 
-<div class="stats">
-<div class="stat">Sales Before HST<strong id="subtotal">$0.00</strong></div>
-<div class="stat">HST<strong id="tax">$0.00</strong></div>
-<div class="stat">Gross Sales<strong id="gross">$0.00</strong></div>
-<div class="stat">Average Order<strong id="average">$0.00</strong></div>
-<div class="stat">Completed Orders<strong id="reportCount">0</strong></div>
-<div class="stat">Units Sold<strong id="units">0</strong></div>
-</div>
-
-<h2>Payment Reconciliation</h2>
-<div class="stats">
-<div class="stat">Cash<strong class="green" id="cash">$0.00</strong></div>
-<div class="stat">Card<strong class="green" id="card">$0.00</strong></div>
-<div class="stat">Paid — Method Unknown<strong id="unknown">$0.00</strong></div>
-<div class="stat">Outstanding<strong class="yellow" id="outstanding">$0.00</strong></div>
-</div>
-
-<h2>Product Sales Analytics</h2>
-<p class="muted">Revenue and sales percentages exclude HST. Extras are included in their associated products.</p>
-
-<div class="analytics">
-<div class="panel">
-<h2>Sales by Category</h2>
-<div id="categoryBars"></div>
-</div>
-
-<div>
-<div class="panel">
-<h2>Top 10 Products by Revenue</h2>
-<div id="topProducts"></div>
-</div>
-
-<div class="panel">
-<h2>Pizza Sales by Size</h2>
-<p class="muted">Percentage of individual pizza revenue, excluding specials.</p>
-<div id="pizzaSizes"></div>
-</div>
-
-<div class="panel">
-<h2>Pickup vs Delivery</h2>
-<div id="fulfillmentBars"></div>
-</div>
-</div>
-</div>
-
-<div class="panel">
-<h2>Individual Product Performance</h2>
-
-<div class="toolbar no-print">
-<input id="productSearch" placeholder="Search products">
-<select id="categoryFilter">
-<option value="All">All categories</option>
+<label>Order type
+<select name="fulfillment" id="fulfillment">
+<option>Pickup</option>
+<option>Delivery</option>
 </select>
-<select id="productSort">
-<option value="revenue">Highest revenue</option>
-<option value="quantity">Highest quantity</option>
-<option value="lowest">Lowest revenue</option>
-<option value="name">Product name</option>
+</label>
+
+<label id="address" hidden>Delivery address
+<input name="address" maxlength="250">
+</label>
+
+<label>Payment
+<select name="payment">
+<option value="arrival">Pay at store</option>
 </select>
+</label>
+
+<label>Instructions
+<textarea name="notes" maxlength="500"></textarea>
+</label>
+
+<button type="submit" style="width:100%">
+Place order
+</button>
+
+<p id="result" role="status"></p>
+</form>
+<div id="confirmation" role="status" aria-live="polite">
+<h2>✓ Order Confirmed!</h2>
+<p>Thank you for ordering from Bridgewater Pizza.</p>
+<p>Your order has been sent to the kitchen.</p>
+<p class="order-id" id="confirmedOrderId"></p>
+<p id="confirmedOrderType"></p>
+<p><strong>Payment:</strong> Due at pickup or delivery.</p>
+<p style="font-size:13px;color:#555">TEST MODE — This is a test order, not a real purchase.</p>
+<a id="trackingLink" href="#" style="display:block;text-align:center;background:#111;color:#fff;padding:14px;border-radius:8px;font-weight:bold;text-decoration:none;margin-top:12px">📍 Track My Order</a>
+<p style="font-size:12px;color:#555;margin-top:8px">Keep this private tracking link. Anyone with the link can see your order status. Do not share it publicly.</p>
+<button type="button" id="newOrderButton">Start another order</button>
 </div>
-
-<div class="tablewrap">
-<table>
-<thead>
-<tr>
-<th>Category</th>
-<th>Product</th>
-<th>Size</th>
-<th class="num">Qty</th>
-<th class="num">Revenue</th>
-<th class="num">% of Sales</th>
-</tr>
-</thead>
-<tbody id="productTable"></tbody>
-</table>
-</div>
-<p id="productMessage" class="yellow"></p>
-</div>
-
-<div class="panel">
-<h2>Restaurant Orders</h2>
-
-<div class="toolbar no-print">
-<input id="search" placeholder="Search order, customer or phone">
-<select id="filter">
-<option value="All">All statuses</option>
-<option value="Active">Active orders</option>
-<option value="New">New</option>
-<option value="Preparing">Preparing</option>
-<option value="Ready">Ready</option>
-<option value="Out for Delivery">Out for Delivery</option>
-<option value="Completed">Completed</option>
-</select>
-
-<select id="type">
-<option value="All">All order types</option>
-<option value="Delivery">Delivery</option>
-<option value="Pickup">Pickup</option>
-</select>
-</div>
-
-<p id="recordCount" class="muted"></p>
-
-<div class="tablewrap">
-<table style="min-width:850px">
-<thead>
-<tr>
-<th>Order</th>
-<th>Date / Time</th>
-<th>Customer</th>
-<th>Type</th>
-<th>Status</th>
-<th>Total</th>
-<th>Payment</th>
-<th>Details</th>
-</tr>
-</thead>
-<tbody id="orders"></tbody>
-</table>
-</div>
-</div>
-
-</section>
+</aside>
 </main>
 
 <footer>
-Powered by Halifax Virtual Media Masters &amp; Events Ltd.
+All prices subject to 14% HST.
+<br><br>
+Powered by Halifax Virtual Media Masters & Events Ltd.
 </footer>
 
+<dialog id="custom">
+<form id="customForm">
+<h2 id="itemName"></h2>
+<p id="itemDesc"></p>
+
+<label>Size
+<select id="size"></select>
+</label>
+
+<div id="options"></div>
+
+<label>Special instructions
+<textarea id="itemNotes" maxlength="300"></textarea>
+</label>
+
+<label>Quantity
+<input id="qty" type="number" min="1" max="20" value="1" required>
+</label>
+
+<p id="itemPrice" class="price"></p>
+
+<button type="submit">Add to order</button>
+<button type="button" class="secondary" onclick="document.getElementById('custom').close()">Cancel</button>
+</form>
+</dialog>
+
 <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInAnonymously, browserLocalPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-
-import {
-getAuth,signInWithEmailAndPassword,signOut,
-onAuthStateChanged,setPersistence,browserSessionPersistence
-}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-import {getDatabase,ref,onValue}
-from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
-
-const app=initializeApp({
-apiKey:"AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w",
-authDomain:"vmm-bridgewater-pizza.firebaseapp.com",
-databaseURL:"https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com",
-projectId:"vmm-bridgewater-pizza",
-storageBucket:"vmm-bridgewater-pizza.firebasestorage.app",
-messagingSenderId:"577276506621",
-appId:"1:577276506621:web:44a06827b7baa166ab6994"
+const app = initializeApp({
+ apiKey: "AIzaSyD0P1q48aRUtFIMXyyfmgIwZ5AufXRDi5w",
+ authDomain: "vmm-bridgewater-pizza.firebaseapp.com",
+ databaseURL: "https://vmm-bridgewater-pizza-default-rtdb.firebaseio.com",
+ projectId: "vmm-bridgewater-pizza",
+ storageBucket: "vmm-bridgewater-pizza.firebasestorage.app",
+ messagingSenderId: "577276506621",
+ appId: "1:577276506621:web:44a06827b7baa166ab6994"
 });
 
-const auth=getAuth(app);
-const db=getDatabase(app);
-const MANAGER_UID="eFyyMwbYMJMTUkP0kYKCrOi1PZk1";
+const auth = getAuth(app);
+const db = getDatabase(app);
+const TEST_SUBMISSION_ENABLED = true; // TEST ORDERS ONLY — not public launch
+
+let guest;
+
+async function getGuest(){
+ if (!guest) {
+  await setPersistence(auth,browserLocalPersistence);
+  await auth.authStateReady();
+  guest = auth.currentUser || (await signInAnonymously(auth)).user;
+ }
+ return guest;
+}
+
+const sizes = [
+'9" Small',
+'12" Medium',
+'16" Large',
+'18" XLarge'
+];
+
+const MENU = [];
+
+function add(cat,name,prices,desc=""){
+MENU.push({
+id:String(MENU.length+1),
+cat,name,prices,desc
+});
+}
+
+function pizzaPrices(values){
+return Object.fromEntries(
+sizes.map((s,i)=>[s,values[i]])
+);
+}
+
+const classic=pizzaPrices([1499,1999,2699,3299]), gourmet=pizzaPrices([1599,2099,2899,3499]);
+const classicItems=[
+["Works Pizza","Pizza sauce, mozza cheese, pepperoni, salami, mushrooms, red onions, green peppers, bacon."],
+["Meat Lovers","Pizza sauce, mozza cheese, pepperoni, salami, bacon, ground beef, Italian sausage."],
+["Canadian Classic","Sweet sauce, mozza cheese, double pepperoni, mushrooms, bacon."],
+["Cheese Lovers Pizza","Pizza sauce, mozza, cheddar, feta, parmesan."],
+["Veggie Pizza","Pizza sauce, mozza cheese, oregano, red onions, mushrooms, green peppers, tomatoes, black olives."],
+["Hawaiian Pizza","Pizza sauce, mozza cheese, double ham, double pineapple."],
+["Greek Pizza","Pizza sauce, mozza cheese, crumbled feta, oregano, tomatoes, onions, black olives."],
+["Mediterranean Pizza","Pizza sauce, mozza cheese, feta cheese, red onions, green peppers, tomatoes, black olives."]];
+classicItems.forEach(([n,d])=>add("Classic Pizza",n,classic,d));
+const gourmetItems=[
+["Chicken Caesar Pizza","Garlic spread, chicken breast strips, mozza, cheddar and parmesan cheese, onions, tomatoes, topped with Caesar dressing and bacon."],
+["Specialty Pizza","Pizza sauce, Brothers pepperoni, mozza cheese, red onions, hot peppers, green peppers, tomatoes, bacon, ground beef."],
+["Chicken Garlic Fingers","Garlic spread, mozza cheese, spicy chicken, mushrooms."],
+["Bubba Donair Pizza","Garlic spread, mozza cheese, beef donair meat, onions, tomatoes and donair sauce on the side."],
+["BBQ Chicken","Bull's Eye BBQ sauce, mozza cheese, spicy chicken, mushrooms, red onions, green peppers."],
+["Donair Pizza","Beef donair meat, mozza cheese, red onions, tomatoes and donair sauce on the side."]];
+gourmetItems.forEach(([n,d])=>add("Gourmet Pizza",n,gourmet,d));
+add("Build Your Own","Cheese Pizza",pizzaPrices([1299,1599,1999,2599]),"Choose regular and premium toppings.");
+add("Garlic Fingers","Regular Garlic Fingers",pizzaPrices([1199,1399,1999,2399]));
+add("Garlic Fingers","4 Cheese Garlic Fingers",pizzaPrices([1399,1799,2399,3099]));
+[
+[1,"Any 2 Medium Classic Pizzas",3499],
+[2,"Any 2 Large Classic Pizzas",4499],
+[3,"3 Small Donairs and 2L Pop",3099],
+[4,"2 Extra Large Classic Pizzas",5899],
+[5,"Two Medium Donairs",2299],
+[6,"Large Pepperoni Pizza",1799],
+[7,"Large Three Topping Pizza",2299],
+[8,"2 Small Pizzas",2399],
+[9,"2 Medium Classic Pizzas, Medium Garlic Fingers and 2L Pop",4899],
+[10,"Large Pepperoni Pizza and Medium Garlic Fingers",2999],
+[11,"Large Three Topping Pizza and Medium Garlic Fingers",3499],
+[12,"Any Large Classic Pizza and Large Garlic Fingers",4099]
+].forEach(([n,d,p])=>add("Specials","Special #"+n,{Deal:p},d));
+add("Donairs","Donair",{Small:999,Medium:1299,Large:1699,Mega:1899});
+add("Donairs","Small Donair Plate",{Regular:1499});
+add("Donairs","Large Donair Plate",{Regular:1899});
+add("Donairs","Donair Egg Rolls (2)",{Regular:599});
+add("Donairs","Donair Dippers (6)",{Regular:799},"Includes sauce");
+add("Poutine","Regular Poutine",{Small:899,Large:1199});
+["Donair","Chicken","Hamburger","Bacon"].forEach(n=>add("Poutine",n+" Loaded Poutine",{Small:1199,Large:1499}));
+add("Panzerotti","Donair Panzerotti",{Regular:1899},"Oven baked or deep fried");
+add("Panzerotti","Pizza Panzerotti",{Regular:1899},"Oven baked or deep fried");
+add("Wings","Chicken Wings",{"10 Pieces":1599,"20 Pieces":2799},"Mild, Medium, Hot, BBQ or Honey Garlic");
+add("Nachos",'12" Medium Nachos',{Medium:1799},"Tomatoes, green peppers, black olives, green onions and hot peppers. Salsa and sour cream on the side.");
+[["Onion Rings",899],["Garlic Bread with Cheese",799],["Mozza Sticks & Chips (8 pcs)",1299],["French Fries",699],["Deep Fried Pickles (6 pcs)",899],["Garlic Bites",799],["Jalapeño Poppers",899]].forEach(([n,p])=>add("Appetizers",n,{Regular:p}));
+const subDescriptions=[
+["Pizza Sub","Pizza sauce, salami, pepperoni, mushrooms, mozza cheese, onions, green peppers, bacon."],
+["Spicy Chicken Sub","Mayo, BBQ sauce, spicy chicken, mushrooms, green peppers, mozza cheese, onions, tomatoes and lettuce."],
+["Cold Cuts Sub","Mayo, ham, salami, pepperoni, mozza cheese, onions, tomatoes, lettuce and pickles."],
+["Donair Sub","Donair meat, onions, tomatoes, mozza cheese and donair sauce on the side."],
+["Bubba Donair Sub","Garlic spread, donair meat, onions, tomatoes, mozza cheese and donair sauce on the side."],
+["Veggie Sub","Mayo, mushrooms, green peppers, onions, tomatoes, black olives, mozza cheese and lettuce."]];
+subDescriptions.forEach(([n,d])=>add("Subs",n,{Small:1099,Large:1399},d));
+add("Salads","Caesar",{Small:899,Large:1199});
+add("Salads","Chicken Caesar",{Small:1199,Large:1399});
+[["Chocolate Milk",299],["Can of Pop",199],["Bottle of Pop (591 ml)",299],["2 Litre Pop",499],["Energy Drink",399],["Bottled Water",250]].forEach(([n,p])=>add("Drinks",n,{Regular:p}));
+[["1 Piece Fish & Chips",1199],["2 Pieces Fish & Chips",1699],["3 Pieces Fish & Chips",1999],["Family Pack 8 Pieces Fish & Chips",4999]].forEach(([n,p])=>add("Fish & Chips",n,{Regular:p},"Haddock loins with tartar sauce."));
+[["2 Pieces Chicken & Chips",1399],["3 Pieces Chicken & Chips",1599],["5 Pieces Chicken & Chips",2699],["Family Pack 10 Pieces Chicken & Chips",4999]].forEach(([n,p])=>add("Chicken & Chips",n,{Regular:p}));
+add("Chicken Fingers","3 Pieces Chicken Fingers",{Regular:1299});
+add("Chicken Fingers","5 Pieces Chicken Fingers",{Regular:1699});
 
 const $=id=>document.getElementById(id);
-let orders=[];
-let products=[];
-let report=[];
-let netSales=0;
-let connected=false;
-let loaded=false;
-let stopOrders=null;
-let stopConnection=null;
+const money=n=>"$"+(n/100).toFixed(2);
+const cart=[];
+let current;
 
-const money=n=>new Intl.NumberFormat("en-CA",{
-style:"currency",currency:"CAD"
-}).format(n/100);
+const regular=[
+"Pepperoni","Salami","Bacon","Ground beef","Ham",
+"Mushrooms","Green peppers","Hot banana peppers",
+"Jalapenos","Red onions","Pineapple","Green olives",
+"Black olives"
+];
 
-const safe=value=>String(value??"").replace(
-/[&<>"']/g,
-c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
-'"':"&quot;","'":"&#39;"}[c])
+const premium=[
+"Brothers pepperoni","Donair meat",
+"Chicken breast strips","Italian sausage"
+];
+
+function category(c){
+$("category").textContent=c;
+$("menu").replaceChildren();
+
+MENU.filter(x=>x.cat===c).forEach(x=>{
+const el=document.createElement("article");
+el.className="item";
+
+const h=document.createElement("h3");
+h.textContent=x.name;
+
+const d=document.createElement("p");
+d.textContent=x.desc;
+
+const b=document.createElement("button");
+b.textContent="Choose • "+money(
+Math.min(...Object.values(x.prices))
 );
 
-const percent=(n,total)=>total>0?n/total*100:0;
-const pct=(n,total)=>percent(n,total).toFixed(2)+"%";
+b.onclick=()=>choose(x);
 
-function values(value){
-return value&&typeof value==="object"
-?Object.values(value).filter(v=>v!=null):[];
+el.append(h,d,b);
+$("menu").append(el);
+});
 }
 
-const categoryNames={
+const cats=[...new Set(MENU.map(x=>x.cat))];
 
-"Classic Pizza":[
-"Works Pizza","Meat Lovers","Canadian Classic",
-"Cheese Lovers Pizza","Veggie Pizza","Hawaiian Pizza",
-"Greek Pizza","Mediterranean Pizza"
-],
+cats.forEach(c=>{
+const b=document.createElement("button");
+b.textContent=c;
+b.onclick=()=>category(c);
+$("nav").append(b);
+});
 
-"Gourmet Pizza":[
-"Chicken Caesar Pizza","Specialty Pizza",
-"Chicken Garlic Fingers","Bubba Donair Pizza",
-"BBQ Chicken","Donair Pizza"
-],
+category(cats[0]);
 
-"Build Your Own":["Cheese Pizza"],
+function choose(x){
+current=x;
+$("itemName").textContent=x.name;
+$("itemDesc").textContent=x.desc;
 
-"Garlic Fingers":[
-"Regular Garlic Fingers","4 Cheese Garlic Fingers"
-],
+$("size").replaceChildren(
+...Object.keys(x.prices).map(s=>new Option(s,s))
+);
 
-"Specials":Array.from({length:12},(_,i)=>"Special #"+(i+1)),
+$("qty").value=1;
+$("itemNotes").value="";
+options();
+$("custom").showModal();
+}
 
-"Donairs":[
-"Donair","Small Donair Plate","Large Donair Plate",
-"Donair Egg Rolls (2)","Donair Dippers (6)"
-],
+function check(n,v){
+return `<label>
+<input type="checkbox" data-extra="${v}" value="${n}">
+${n} (+${money(v)})
+</label>`;
+}
 
-"Poutine":[
-"Regular Poutine","Donair Loaded Poutine",
-"Chicken Loaded Poutine","Hamburger Loaded Poutine",
-"Bacon Loaded Poutine"
-],
+function options(){
 
-"Panzerotti":["Donair Panzerotti","Pizza Panzerotti"],
+const s=$("size").value;
+const i=Object.keys(current.prices).indexOf(s);
+const c=current.cat;
+let h="";
 
-"Wings":["Chicken Wings"],
+if(c==="Build Your Own"){
 
-"Nachos":['12" Medium Nachos'],
+h+="<h3>Regular toppings</h3>";
 
-"Appetizers":[
-"Onion Rings","Garlic Bread with Cheese",
-"Mozza Sticks & Chips (8 pcs)","French Fries",
-"Deep Fried Pickles (6 pcs)","Garlic Bites",
-"Jalapeño Poppers"
-],
+h+=`<p>First five: ${money([50,100,150,175][i])} each.
+Additional toppings: ${money([199,275,350,450][i])} each.</p>`;
 
-"Subs":[
-"Pizza Sub","Spicy Chicken Sub","Cold Cuts Sub",
-"Donair Sub","Bubba Donair Sub","Veggie Sub"
-],
+h+=regular.map(n=>`
+<label>
+<input type="checkbox" data-regular value="${n}">
+${n}
+</label>`).join("");
 
-"Salads":["Caesar","Chicken Caesar"],
+h+="<h3>Premium toppings</h3>";
 
-"Drinks":[
-"Chocolate Milk","Can of Pop","Bottle of Pop (591 ml)",
-"2 Litre Pop","Energy Drink","Bottled Water"
-],
+h+=premium.map(n=>
+check(n,[199,299,399,499][i])
+).join("");
 
-"Fish & Chips":[
-"1 Piece Fish & Chips","2 Pieces Fish & Chips",
-"3 Pieces Fish & Chips","Family Pack 8 Pieces Fish & Chips"
-],
+h+=check("Extra cheese",[199,299,399,499][i]);
+}
 
-"Chicken & Chips":[
-"2 Pieces Chicken & Chips","3 Pieces Chicken & Chips",
-"5 Pieces Chicken & Chips","Family Pack 10 Pieces Chicken & Chips"
-],
+if(["Classic Pizza","Gourmet Pizza","Build Your Own"].includes(c)){
+h+=check("Stuffed crust",[399,499,599,699][i]);
 
-"Chicken Fingers":[
-"3 Pieces Chicken Fingers","5 Pieces Chicken Fingers"
-]
+if(i===1){
+h+=check("Gluten-free crust",550);
+}
+}
 
+if(current.name==="Donair"){
+h+=check("Extra meat & cheese",[225,299,399,499][i]);
+}
+
+if(c==="Poutine"){
+h+=check("Extra cheese",i===0?100:150);
+}
+
+if(c==="Panzerotti"){
+h+=`<label>Cooking method
+<select data-choice>
+<option>Oven baked</option>
+<option>Deep fried</option>
+</select></label>`;
+
+h+=check("Extra meat",399);
+h+=check("Extra cheese",399);
+}
+
+if(c==="Nachos"){
+h+=check("Add chicken",450);
+}
+
+if(c==="Wings"){
+h+=`<label>Flavour
+<select data-choice>
+<option>Mild</option>
+<option>Medium</option>
+<option>Hot</option>
+<option>BBQ</option>
+<option>Honey Garlic</option>
+</select></label>`;
+}
+
+if(c==="Specials"){
+h+="<p>Specify your pizza choices, toppings and pop flavour where applicable in the instructions below.</p>";
+}
+
+$("options").innerHTML=h;
+updatePrice();
+}
+
+function selection(){
+
+const s=$("size").value;
+const i=Object.keys(current.prices).indexOf(s);
+
+let extra=0;
+let choices=[];
+
+document.querySelectorAll("#options input:checked")
+.forEach(e=>{
+choices.push(e.value);
+if(e.dataset.extra){
+extra+=Number(e.dataset.extra);
+}
+});
+
+const n=document.querySelectorAll(
+"#options [data-regular]:checked"
+).length;
+
+extra+=Math.min(n,5)*([50,100,150,175][i]||0);
+
+extra+=Math.max(0,n-5)*([199,275,350,450][i]||0);
+
+document.querySelectorAll("#options [data-choice]")
+.forEach(e=>choices.push(e.value));
+
+return {
+id:current.id,
+name:current.name,
+size:s,
+choices,
+notes:$("itemNotes").value,
+qty:Number($("qty").value),
+unit:current.prices[s]+extra
 };
-
-const categoryMap=new Map();
-
-Object.entries(categoryNames).forEach(([category,names])=>{
-names.forEach(name=>categoryMap.set(name.toLowerCase(),category));
-});
-
-function getCategory(item){
-return categoryMap.get(String(item.name||"").trim().toLowerCase())
-||"Unclassified";
 }
 
-Object.keys(categoryNames).concat("Unclassified").forEach(c=>{
-$("categoryFilter").append(new Option(c,c));
-});
-
-function dateKey(value){
-
-if(value===undefined||value===null||value==="")return "";
-
-const date=new Date(value);
-if(!Number.isFinite(date.getTime()))return "";
-
-const parts=new Intl.DateTimeFormat("en-CA",{
-timeZone:"America/Halifax",
-year:"numeric",month:"2-digit",day:"2-digit"
-}).formatToParts(date);
-
-const part=type=>parts.find(p=>p.type===type)?.value;
-return `${part("year")}-${part("month")}-${part("day")}`;
-
+function updatePrice(){
+const x=selection();
+$("itemPrice").textContent=money(x.unit*x.qty);
 }
 
-function orderDate(o){
-return dateKey(o.createdAt)||dateKey(o.receivedAt);
-}
+$("size").onchange=options;
+$("customForm").oninput=updatePrice;
 
-function validAmounts(o){
-return ["subtotal","tax","total"].every(
-k=>Number.isSafeInteger(o[k])&&o[k]>=0
-)&&o.total===o.subtotal+o.tax;
-}
-
-function paymentGroup(o){
-if(o.paid!==true)return "Outstanding";
-if(o.paymentMethod==="Cash")return "Cash";
-if(o.paymentMethod==="Card")return "Card";
-return "Paid — Method Unknown";
-}
-
-function includedOrders(){
-return orders.filter(o=>$("includeDemo").checked||o.demo!==true);
-}
-
-function invalidRange(){
-return !!($("from").value&&$("to").value&&
-$("from").value>$("to").value);
-}
-
-function selectedOrders(){
-
-if(invalidRange())return [];
-
-const from=$("from").value;
-const to=$("to").value;
-
-return includedOrders().filter(o=>{
-const day=orderDate(o);
-if(!from&&!to)return true;
-if(!day)return false;
-return (!from||day>=from)&&(!to||day<=to);
-});
-
-}
-
-function setRange(mode){
-
-const today=dateKey(Date.now());
-
-if(mode==="all"){
-$("from").value="";
-$("to").value="";
-}else{
-
-$("to").value=today;
-
-if(mode==="today")$("from").value=today;
-if(mode==="month")$("from").value=today.slice(0,7)+"-01";
-if(mode==="year")$("from").value=today.slice(0,4)+"-01-01";
-
-if(mode==="week"){
-const date=new Date(today+"T12:00:00Z");
-date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7);
-$("from").value=date.toISOString().slice(0,10);
-}
-
-}
-
+$("customForm").onsubmit=e=>{
+e.preventDefault();
+cart.push(selection());
+$("custom").close();
 render();
-
-}
-
-function addGroup(map,key,revenue,qty=0){
-
-if(!map.has(key)){
-map.set(key,{name:key,revenue:0,qty:0});
-}
-
-const row=map.get(key);
-row.revenue+=revenue;
-row.qty+=qty;
-
-}
-
-function sorted(map){
-return [...map.values()].sort((a,b)=>b.revenue-a.revenue);
-}
-
-function drawBars(id,rows,total){
-
-$(id).innerHTML=rows.length?rows.map(row=>`
-
-<div class="barlabel">
-<strong>${safe(row.name)}</strong>
-<span>${money(row.revenue)} · ${pct(row.revenue,total)}</span>
-</div>
-<div class="bar">
-<div class="fill" style="width:${Math.max(0,Math.min(100,percent(row.revenue,total)))}%"></div>
-</div>
-
-`).join(""):'<p class="muted">No sales in this period.</p>';
-
-}
-
-function calculateProducts(){
-
-const productMap=new Map();
-const categories=new Map();
-const top=new Map();
-const sizes=new Map();
-const fulfillment=new Map();
-
-let units=0;
-let allocated=0;
-let unmatched=0;
-let badOrders=0;
-
-for(const order of report){
-
-const type=["Pickup","Delivery"].includes(order.customer?.fulfillment)
-?order.customer.fulfillment:"Unknown";
-
-addGroup(fulfillment,type,order.subtotal,1);
-
-const items=values(order.items);
-
-const valid=items.length>0&&items.every(item=>
-typeof item.name==="string"&&item.name.trim()!==""&&
-Number.isSafeInteger(item.qty)&&item.qty>0&&
-Number.isSafeInteger(item.unit)&&item.unit>=0&&
-Number.isSafeInteger(item.qty*item.unit)
-);
-
-const lineTotal=valid?items.reduce(
-(sum,item)=>sum+item.qty*item.unit,0
-):0;
-
-if(!valid||lineTotal!==order.subtotal){
-
-badOrders++;
-unmatched+=order.subtotal;
-continue;
-
-}
-
-for(const item of items){
-
-const revenue=item.qty*item.unit;
-const category=getCategory(item);
-const name=item.name.trim();
-const size=String(item.size||"Not recorded");
-
-const key=JSON.stringify([category,name,size]);
-
-if(!productMap.has(key)){
-productMap.set(key,{
-category,name,size,qty:0,revenue:0
-});
-}
-
-const product=productMap.get(key);
-product.qty+=item.qty;
-product.revenue+=revenue;
-
-allocated+=revenue;
-units+=item.qty;
-
-addGroup(categories,category,revenue,item.qty);
-addGroup(top,name,revenue,item.qty);
-
-if(["Classic Pizza","Gourmet Pizza","Build Your Own"].includes(category)){
-addGroup(sizes,size,revenue,item.qty);
-}
-
-}
-
-}
-
-products=[...productMap.values()];
-
-$("units").textContent=units;
-
-if(unmatched>0){
-addGroup(categories,"Unallocated revenue",unmatched);
-}
-
-drawBars("categoryBars",sorted(categories),netSales);
-drawBars("topProducts",sorted(top).slice(0,10),netSales);
-
-const pizzaRevenue=[...sizes.values()].reduce(
-(sum,row)=>sum+row.revenue,0
-);
-
-drawBars("pizzaSizes",sorted(sizes),pizzaRevenue);
-drawBars("fulfillmentBars",sorted(fulfillment),netSales);
-
-$("productMessage").textContent=badOrders?
-`${badOrders} completed orders have missing or inconsistent item details. ${money(unmatched)} is unallocated. Product percentages still use total completed sales.`
-:`Product revenue reconciles to ${money(allocated)} in sales before HST.`;
-
-renderProductTable();
-
-}
-
-function renderProductTable(){
-
-const query=$("productSearch").value.trim().toLowerCase();
-const category=$("categoryFilter").value;
-const sort=$("productSort").value;
-
-const rows=products.filter(p=>
-(category==="All"||category===p.category)&&
-[p.name,p.size,p.category].join(" ").toLowerCase().includes(query)
-);
-
-rows.sort((a,b)=>{
-
-if(sort==="quantity")return b.qty-a.qty;
-if(sort==="lowest")return a.revenue-b.revenue;
-if(sort==="name")return a.name.localeCompare(b.name);
-
-return b.revenue-a.revenue;
-
-});
-
-$("productTable").innerHTML=rows.length?
-rows.map(p=>`
-
-<tr>
-<td>${safe(p.category)}</td>
-<td>${safe(p.name)}</td>
-<td>${safe(p.size)}</td>
-<td class="num">${p.qty}</td>
-<td class="num">${money(p.revenue)}</td>
-<td class="num">${pct(p.revenue,netSales)}</td>
-</tr>
-
-`).join(""):'<tr><td colspan="6">No matching product sales.</td></tr>';
-
-}
+};
 
 function render(){
 
-if(auth.currentUser?.uid!==MANAGER_UID)return;
+$("cart").replaceChildren();
 
-const today=dateKey(Date.now());
-const included=includedOrders();
-
-$("newCount").textContent=included.filter(o=>o.status==="New").length;
-$("preparingCount").textContent=included.filter(o=>o.status==="Preparing").length;
-$("readyCount").textContent=included.filter(o=>o.status==="Ready").length;
-$("deliveryCount").textContent=included.filter(o=>o.status==="Out for Delivery").length;
-
-$("completedCount").textContent=included.filter(
-o=>o.status==="Completed"&&orderDate(o)===today
-).length;
-
-const selected=selectedOrders();
-const completed=selected.filter(o=>o.status==="Completed");
-
-report=completed.filter(validAmounts);
-
-const sum=key=>report.reduce((total,o)=>total+o[key],0);
-
-netSales=sum("subtotal");
-const gross=sum("total");
-
-$("subtotal").textContent=money(netSales);
-$("tax").textContent=money(sum("tax"));
-$("gross").textContent=money(gross);
-$("average").textContent=money(report.length?gross/report.length:0);
-$("reportCount").textContent=completed.length;
-
-const paymentTotal=group=>report.filter(
-o=>paymentGroup(o)===group
-).reduce((total,o)=>total+o.total,0);
-
-$("cash").textContent=money(paymentTotal("Cash"));
-$("card").textContent=money(paymentTotal("Card"));
-$("unknown").textContent=money(paymentTotal("Paid — Method Unknown"));
-$("outstanding").textContent=money(paymentTotal("Outstanding"));
-
-const demoCount=orders.filter(o=>o.demo===true).length;
-const invalidCount=completed.length-report.length;
-
-$("reportPeriod").textContent=
-`Reporting period: ${$("from").value||"Beginning"} to ${$("to").value||"Latest"} — ${$("includeDemo").checked?"Test records included":"Test records excluded"}`;
-
-$("reportMessage").textContent=[
-!loaded?"Waiting for order data.":"",
-invalidRange()?"Invalid date range.":"",
-$("includeDemo").checked?"TEST RECORDS INCLUDED — Not actual business revenue.":"",
-!$("includeDemo").checked&&demoCount?`${demoCount} test records excluded.`:"",
-invalidCount?`${invalidCount} orders excluded from financial totals due to invalid amounts.`:"",
-!connected?"Offline — records may be outdated.":""
-].filter(Boolean).join(" ");
-
-const disabled=!loaded||!connected||invalidRange();
-
-$("export").disabled=disabled;
-$("exportProducts").disabled=disabled;
-$("print").disabled=disabled;
-
-calculateProducts();
-renderOrders(selected);
-
+if(!cart.length){
+$("cart").textContent="Your cart is empty.";
 }
 
-function renderOrders(selected){
+cart.forEach((x,i)=>{
 
-const query=$("search").value.trim().toLowerCase();
-const filter=$("filter").value;
-const type=$("type").value;
+const d=document.createElement("div");
+d.className="line";
 
-const visible=selected.filter(o=>{
+const t=document.createElement("p");
+t.textContent=`${x.qty} × ${x.name} • ${x.size} — ${money(x.qty*x.unit)}`;
 
-const c=o.customer||{};
+const s=document.createElement("p");
+s.textContent=x.choices.join(", ")+" "+x.notes;
 
-return [o.id,c.name,c.phone].join(" ").toLowerCase().includes(query)
-&&(filter==="All"||(filter==="Active"&&o.status!=="Completed")||filter===o.status)
-&&(type==="All"||c.fulfillment===type);
+const b=document.createElement("button");
+b.textContent="Remove";
 
+b.onclick=()=>{
+cart.splice(i,1);
+render();
+};
+
+d.append(t,s,b);
+$("cart").append(d);
 });
 
-$("recordCount").textContent=`${visible.length} matching orders`;
+const sub=cart.reduce((a,x)=>a+x.qty*x.unit,0);
+const tax=Math.round(sub*0.14);
 
-$("orders").innerHTML=visible.length?visible.map(o=>{
-
-const c=o.customer||{};
-const status=String(o.status||"Unknown");
-
-const statusClass=["New","Preparing","Ready","Out for Delivery","Completed"]
-.includes(status)?status.replaceAll(" ","-"):"";
-
-const date=new Date(o.createdAt||o.receivedAt);
-
-const time=Number.isFinite(date.getTime())?
-date.toLocaleString("en-CA",{timeZone:"America/Halifax"}):"Unknown";
-
-const items=values(o.items).map(i=>`
-<p><strong>${safe(i.qty)} × ${safe(i.name)}</strong>
-${safe(i.size)}<br>
-${safe(values(i.choices).join(", "))}<br>
-${safe(i.notes)}</p>
-`).join("");
-
-return `
-<tr>
-<td>#${safe(String(o.id).slice(0,8).toUpperCase())}
-${o.demo===true?"<br><small>TEST</small>":""}</td>
-<td>${safe(time)}</td>
-<td>${safe(c.name)}</td>
-<td>${safe(c.fulfillment)}</td>
-<td class="${statusClass}">${safe(status)}</td>
-<td>${validAmounts(o)?money(o.total):"Review"}</td>
-<td>${safe(paymentGroup(o))}</td>
-<td>
-<details>
-<summary>View order</summary>
-<p>Phone: ${safe(c.phone)}</p>
-<p>Address: ${safe(c.address)}</p>
-<p>Notes: ${safe(c.notes)}</p>
-${items}
-<p>Subtotal: ${validAmounts(o)?money(o.subtotal):"Review"}</p>
-<p>HST: ${validAmounts(o)?money(o.tax):"Review"}</p>
-</details>
-</td>
-</tr>
+$("totals").innerHTML=`
+<p>Subtotal: ${money(sub)}</p>
+<p>HST (14%): ${money(tax)}</p>
+<h3>Total: ${money(sub+tax)}</h3>
 `;
 
-}).join(""):'<tr><td colspan="8">No matching orders.</td></tr>';
-
+if($("fulfillment").value==="Delivery"){
+const p=document.createElement("p");
+p.textContent="Delivery: FREE";
+$("totals").append(p);
+}
 }
 
-function csvCell(value){
+$("fulfillment").onchange=()=>{
+const d=$("fulfillment").value==="Delivery";
 
-let text=String(value??"");
+$("address").hidden=!d;
+document.querySelector("[name=payment] option").textContent=d?"Pay at door":"Pay at store";
 
-if(/^[\s]*[=+\-@\t\r]/.test(text)){
-text="'"+text;
-}
+if(!d) $("address").querySelector("input").value="";
 
-return '"'+text.replaceAll('"','""')+'"';
+$("address").querySelector("input").required=d;
 
-}
+render();
+};
 
-function downloadCSV(rows,name){
+$("checkout").onsubmit=async e=>{
 
-if(!connected||!loaded||invalidRange()||
-auth.currentUser?.uid!==MANAGER_UID)return;
+e.preventDefault();
 
-const csv=rows.map(row=>row.map(csvCell).join(",")).join("\r\n");
-
-const blob=new Blob(["\uFEFF",csv],{
-type:"text/csv;charset=utf-8"
-});
-
-const url=URL.createObjectURL(blob);
-const a=document.createElement("a");
-
-a.href=url;
-a.download=name+"-"+dateKey(Date.now())+".csv";
-
-document.body.appendChild(a);
-a.click();
-a.remove();
-
-setTimeout(()=>URL.revokeObjectURL(url),1000);
-
-}
-
-function exportSales(){
-
-downloadCSV([
-["Order ID","Order Date","Type","Subtotal CAD","HST CAD",
-"Total CAD","Payment","Demo"],
-
-...report.map(o=>[
-o.id,orderDate(o),o.customer?.fulfillment||"",
-(o.subtotal/100).toFixed(2),
-(o.tax/100).toFixed(2),
-(o.total/100).toFixed(2),
-paymentGroup(o),
-o.demo===true?"Yes":"No"
-])
-
-],"Bridgewater-Pizza-Sales");
-
-}
-
-function exportProductSales(){
-
-const rows=[
-["Category","Product","Size","Quantity","Revenue Before HST CAD",
-"Percentage of Sales","From","To","Demo Included"],
-
-...[...products].sort((a,b)=>b.revenue-a.revenue).map(p=>[
-p.category,p.name,p.size,p.qty,
-(p.revenue/100).toFixed(2),
-pct(p.revenue,netSales),
-$("from").value||"Beginning",
-$("to").value||"Latest",
-$("includeDemo").checked?"Yes":"No"
-])
-];
-
-const allocated=products.reduce((sum,p)=>sum+p.revenue,0);
-const unmatched=netSales-allocated;
-
-if(unmatched>0){
-rows.push([
-"Unallocated","Missing or inconsistent item details","",
-"",
-(unmatched/100).toFixed(2),
-pct(unmatched,netSales),
-$("from").value||"Beginning",
-$("to").value||"Latest",
-$("includeDemo").checked?"Yes":"No"
-]);
-}
-
-downloadCSV(rows,"Bridgewater-Pizza-Product-Sales");
-
-}
-
-function disconnectListeners(){
-
-if(stopOrders)stopOrders();
-if(stopConnection)stopConnection();
-
-stopOrders=null;
-stopConnection=null;
-
-orders=[];
-products=[];
-report=[];
-netSales=0;
-loaded=false;
-connected=false;
-
-$("orders").replaceChildren();
-$("productTable").replaceChildren();
-
-}
-
-$("loginForm").addEventListener("submit",async event=>{
-
-event.preventDefault();
-$("loginButton").disabled=true;
-$("loginMessage").textContent="Signing in...";
-
-try{
-
-await setPersistence(auth,browserSessionPersistence);
-
-await signInWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
-
-}catch(error){
-
-$("loginMessage").textContent=
-"Sign-in failed. Check your manager credentials.";
-
-}finally{
-
-$("password").value="";
-$("loginButton").disabled=false;
-
-}
-
-});
-
-onAuthStateChanged(auth,async user=>{
-
-disconnectListeners();
-
-$("dashboard").hidden=true;
-$("login").hidden=false;
-
-if(!user)return;
-
-if(user.uid!==MANAGER_UID){
-
-await signOut(auth);
-$("loginMessage").textContent="Manager access required.";
+if(!cart.length){
+$("result").textContent="Please add an item first.";
 return;
-
 }
 
-$("loginMessage").textContent="";
-$("login").hidden=true;
-$("dashboard").hidden=false;
+const customer=Object.fromEntries(
+new FormData(e.target)
+);
 
-$("connection").textContent="Connecting...";
+const subtotal=cart.reduce(
+(sum,x)=>sum+x.qty*x.unit,0
+);
 
-setRange("today");
+const tax=Math.round(subtotal*0.14);
 
-stopConnection=onValue(
-ref(db,".info/connected"),
-snapshot=>{
-
-connected=snapshot.val()===true;
-
-$("connection").textContent=
-connected?"● FIREBASE ONLINE":"● OFFLINE";
-
-$("connection").className=connected?"green":"yellow";
-
-render();
-
-});
-
-stopOrders=onValue(ref(db,"orders"),snapshot=>{
-
-orders=[];
-
-snapshot.forEach(child=>{
-
-const data=child.val();
-
-if(data&&typeof data==="object"){
-orders.push({...data,id:child.key});
+if (!TEST_SUBMISSION_ENABLED) {
+ $("result").textContent="Ordering is not open yet. Your cart has been retained.";
+ return;
 }
 
-});
+const button=e.target.querySelector('button[type="submit"]');
 
-orders.sort((a,b)=>
-(new Date(b.createdAt||b.receivedAt).getTime()||0)-
-(new Date(a.createdAt||a.receivedAt).getTime()||0)
-);
+button.disabled=true;
 
-loaded=true;
+try {
+
+ const user=await getGuest();
+ const id=crypto.randomUUID();
+ const trackingToken=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
+
+ const order={
+ id,
+ ownerUid:user.uid,
+ trackingToken,
+ createdAt:new Date().toISOString(),
+ receivedAt:serverTimestamp(),
+ customer,
+ items:JSON.parse(JSON.stringify(cart)),
+ subtotal,
+ tax,
+ total:subtotal+tax,
+ status:"New",
+ paid:false,
+ paymentStatus:"Payment due",
+ demo:true
+ };
+
+ await set(ref(db,"orders/"+id),order);
+  let trackingReady=true;
+  try {
+   await set(ref(db,"tracking/"+trackingToken),{orderId:id,status:"New"});
+  } catch(trackingError) {
+   trackingReady=false;
+   console.error("Tracking setup failed; order was accepted",trackingError);
+  }
+
+ $("result").textContent="";
+ $("confirmedOrderId").textContent="Order #"+id.slice(0,8).toUpperCase();
+ $("confirmedOrderType").textContent="Order type: "+customer.fulfillment;
+ $("trackingLink").href=trackingReady?"track.html?token="+encodeURIComponent(trackingToken):"#";
+  $("trackingLink").style.display=trackingReady?"block":"none";
+  if(!trackingReady)$("result").textContent="Order accepted, but tracking is temporarily unavailable.";
+ $("checkout").hidden=true;
+ $("confirmation").style.display="block";
+ $("confirmation").scrollIntoView({behavior:"smooth",block:"nearest"});
+
+ cart.length=0;
+ e.target.reset();
+ $("fulfillment").onchange();
+
+} catch(err) {
+
+ console.error(err);
+
+ $("result").textContent=
+ "Test order was not accepted by Firebase. Your cart is retained. Check database permissions before retrying.";
+
+} finally {
+
+ button.disabled=false;
+
+}
+};
+
+$("newOrderButton").onclick=()=>{
+ $("confirmation").style.display="none";
+ $("checkout").hidden=false;
+ $("result").textContent="";
+};
+
 render();
-
-},error=>{
-
-orders=[];
-loaded=false;
-render();
-
-$("reportMessage").textContent=
-"Unable to read restaurant orders: "+error.message;
-
-});
-
-});
-
-$("logout").onclick=()=>signOut(auth);
-
-["today","week","month","year","all"].forEach(
-mode=>$(mode).onclick=()=>setRange(mode)
-);
-
-$("apply").onclick=render;
-$("export").onclick=exportSales;
-$("exportProducts").onclick=exportProductSales;
-$("print").onclick=()=>window.print();
-
-$("includeDemo").onchange=render;
-$("search").oninput=render;
-$("filter").onchange=render;
-$("type").onchange=render;
-$("from").onchange=render;
-$("to").onchange=render;
-
-$("productSearch").oninput=renderProductTable;
-$("categoryFilter").onchange=renderProductTable;
-$("productSort").onchange=renderProductTable;
 
 </script>
 </body>
