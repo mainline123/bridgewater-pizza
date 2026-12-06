@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Bridgewater Pizza | Track My Order</title>
 
 <style>
@@ -70,7 +70,7 @@ TEST MODE: use fictional customer details only.
 </div>
 
 <div class="version">
-VERSION 2.0 — Powered by Virtual Media Masters
+VERSION 2.1 — Powered by Virtual Media Masters
 </div>
 
 </main>
@@ -166,9 +166,9 @@ function showGps(){
   );
 
   L.tileLayer(
-   'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+   'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
    {
-    attribution:'&copy; OpenStreetMap contributors',
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
     maxZoom:19
    }
   ).addTo(map);
