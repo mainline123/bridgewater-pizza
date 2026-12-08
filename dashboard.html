@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Bridgewater Pizza | Management V2.2</title>
+<title>Bridgewater Pizza | Management V2.3</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#151515;color:white;font-family:Arial,sans-serif}
@@ -67,7 +67,7 @@ th{background:#eee;color:black}
 <div>
 <h1>BRIDGEWATER PIZZA</h1>
 <div class="muted">Restaurant Management System</div>
-<div class="yellow">VERSION 2.2 — SALES & DELIVERY CONTROL</div>
+<div class="yellow">VERSION 2.3 — SALES & DELIVERY CONTROL</div>
 </div>
 </header>
 
@@ -242,7 +242,7 @@ Include demonstration orders
 </select>
 </div>
 
-<p id="recordCount" class="muted"></p>
+<p id="recordCount" class="muted"></p><p id="conversionMessage" class="yellow" role="status"></p>
 
 <div class="tablewrap">
 <table style="min-width:850px">
@@ -771,6 +771,24 @@ async function overrideOrder(o,action){
  finally{emergencyBusy=false;renderEmergency();}
 }
 
+let conversionBusy=false;
+function eligibleConversion(o){return o.demo===true && o.customer?.fulfillment==="Pickup" && ["New","Preparing","Ready"].includes(o.status) && !o.fulfillmentChange;}
+async function convertPickup(id){
+ if(conversionBusy||!connected||!loaded||auth.currentUser?.uid!==MANAGER_UID)return;
+ const o=orders.find(x=>x.id===id);if(!o||!eligibleConversion(o))return;
+ const address=prompt("Confirm full delivery address, including town and apartment if applicable:")?.trim();
+ if(!address)return;
+ if(address.length<8||address.length>400){$("conversionMessage").textContent="Enter a complete address (8–400 characters).";return;}
+ if(!confirm("Convert #"+id.slice(0,8).toUpperCase()+" to delivery at "+address+"? Confirm delivery area and customer phone. Total and payment remain unchanged."))return;
+ conversionBusy=true;renderOrders(selectedOrders());
+ const path="orders/"+id+"/";
+ const changes={[path+"customer/fulfillment"]:"Delivery",[path+"customer/address"]:address,[path+"fulfillmentChange"]:{managerUid:MANAGER_UID,previousStatus:o.status,at:serverTimestamp()}};
+ if(o.status==="Ready")changes["deliveryQueue/"+id]={orderId:id,state:"Ready",driverUid:""};
+ try{await update(ref(db),changes);$("conversionMessage").textContent="Order #"+id.slice(0,8).toUpperCase()+" converted to delivery.";}
+ catch(e){$("conversionMessage").textContent="Conversion rejected. Refresh and review order status: "+e.message;}
+ finally{conversionBusy=false;renderOrders(selectedOrders());}
+}
+$("orders").addEventListener("click",e=>{const b=e.target.closest("button[data-convert]");if(b)convertPickup(b.dataset.convert);});
 function renderOrders(selected){
 
 const query=$("search").value.trim().toLowerCase();
@@ -822,6 +840,8 @@ ${o.demo===true?"<br><small>TEST</small>":""}</td>
 <td>
 <details>
 <summary>View order</summary>
+${eligibleConversion(o)?`<button class="no-print" data-convert="${safe(o.id)}" ${conversionBusy||!connected||!loaded?"disabled":""}>CHANGE TO DELIVERY</button>`:""}
+${o.fulfillmentChange?"<p>Converted from pickup by management.</p>":""}
 <p>Phone: ${safe(c.phone)}</p>
 <p>Address: ${safe(c.address)}</p>
 <p>Notes: ${safe(c.notes)}</p>
