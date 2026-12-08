@@ -93,7 +93,7 @@ style="width:100%;padding:12px;margin:8px 0">
 <button onclick="fullScreen()">Full Screen</button>
 </div>
 <footer>
-VERSION 6.5 • <span id="connection">Signed out</span> • FREE DELIVERY •
+VERSION 6.6 • <span id="connection">Signed out</span> • FREE DELIVERY •
 <span id="completedCount">0</span> completed
 <br>Powered by Virtual Media Masters
 </footer>
@@ -427,7 +427,7 @@ function printOrder(id){
  <h2>BRIDGEWATER PIZZA</h2>
  487 Upper Branch Road<br>
  Bridgewater, Nova Scotia<br>
- 902-530-8888
+ 902-543-5555
  <div class="receipt-line"></div>
  <h2>ORDER #${o.number}</h2>
  <strong>${o.type}</strong><br>
@@ -670,14 +670,15 @@ onAuthStateChanged(auth,user=>{
     ].indexOf(o.status),
     paid:o.paid===true,
     overrideStamp:JSON.stringify(o.managementOverride??null),
-    demo:o.demo===true
+    convertedReady:o.fulfillmentChange?.previousStatus==='Ready',
+     demo:o.demo===true
    };
   }).sort((a,b)=>a.created-b.created);
 
   if(openOrderId!==null){
    const before=previous.find(o=>o.id===openOrderId);
    const after=orders.find(o=>o.id===openOrderId);
-   if(!after||!before||before.status!==after.status||before.paid!==after.paid||before.overrideStamp!==after.overrideStamp){
+   if(!after||!before||before.type!==after.type||before.address!==after.address||before.status!==after.status||before.paid!==after.paid||before.overrideStamp!==after.overrideStamp){
     closeOrder();
    }
   }else if(openRoadList){
