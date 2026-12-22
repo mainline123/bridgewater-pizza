@@ -62,7 +62,8 @@ dialog{width:min(760px,94vw);max-height:90dvh;overflow:auto;padding:22px;font-si
 <div id="cardPanel" hidden><label style="display:flex;align-items:center;gap:8px"><input id="cardConfirmed" type="checkbox" style="width:auto"> Global terminal approved the card payment (test confirmation)</label></div>
 <label for="notes">Order notes</label><textarea id="notes" rows="2" maxlength="500" placeholder="Optional instructions"></textarea>
 <p class="muted">Card payments are processed separately on the Global terminal. This demo does not verify card approval or record a live payment.</p>
-<p class="muted">For delivery orders paid at the door, choose <strong>Pay on Delivery</strong>. Cash tender is not required.</p><button id="submit">Complete TEST transaction & send to kitchen</button><button id="clear">Clear sale</button><div id="result" role="status"></div><div id="trackingResult" hidden style="margin-top:12px;padding:12px;border:2px solid #13753a;border-radius:8px;background:#fff"><strong>Customer tracking link</strong><p class="muted">For phone orders, copy this link to send to the customer. Automatic SMS is not enabled.</p><input id="trackingLink" readonly aria-label="Customer tracking link" style="font-size:13px"><button id="copyTracking" type="button" style="margin-top:8px;width:100%;background:#13753a">Copy Tracking Link</button><p id="copyStatus" class="muted" role="status"></p></div>
+<p class="muted">For delivery orders paid at the door, choose <strong>Pay on Delivery</strong>. Cash tender is not required.</p><button id="submit">Complete TEST transaction & send to kitchen</button>
+<button type="button" id="reprintReceipt" hidden style="width:100%;margin-top:8px;background:#13753a">Print / Reprint Customer Receipt</button><button id="clear">Clear sale</button><div id="result" role="status"></div><div id="trackingResult" hidden style="margin-top:12px;padding:12px;border:2px solid #13753a;border-radius:8px;background:#fff"><strong>Customer tracking link</strong><p class="muted">For phone orders, copy this link to send to the customer. Automatic SMS is not enabled.</p><input id="trackingLink" readonly aria-label="Customer tracking link" style="font-size:13px"><button id="copyTracking" type="button" style="margin-top:8px;width:100%;background:#13753a">Copy Tracking Link</button><p id="copyStatus" class="muted" role="status"></p></div>
 <button type="button" id="backMenu" style="width:100%;margin-top:12px;background:#444">Back to menu</button></aside></main>
 <div id="saleJump"><span id="jumpTotal">$0.00 · 0 items</span><button type="button" id="jumpSale">View current sale ↓</button></div>
 <dialog id="itemDialog"><form id="itemForm"><h2 id="itemName"></h2><p id="itemDesc"></p>
@@ -147,6 +148,27 @@ add("Chicken Fingers","3 Pieces Chicken Fingers",{Regular:1299});
 add("Chicken Fingers","5 Pieces Chicken Fingers",{Regular:1699});
 
 const $=id=>document.getElementById(id),money=n=>"$"+(n/100).toFixed(2);let current=null;
+let lastReceiptId="",lastReceiptPayload="";
+try {
+  lastReceiptId=localStorage.getItem("vmmLastReceiptId")||"";
+  lastReceiptPayload=localStorage.getItem("vmmLastReceiptPayload")||"";
+} catch (_) {}
+const reprintButton=$("reprintReceipt");
+if(lastReceiptId) reprintButton.hidden=false;
+function vmmReprintReceipt(id){
+  if(!/^[A-Za-z0-9_-]{4,80}$/.test(id||"")) return;
+  if(lastReceiptPayload){
+    window.location.href="vmmpos://receipt?mode=manual&payload="+encodeURIComponent(lastReceiptPayload);
+    return;
+  }
+  window.location.href="vmmpos://reprint?id="+encodeURIComponent(id);
+}
+reprintButton.onclick=()=>vmmReprintReceipt(lastReceiptId);
+function vmmPrintCustomerReceipt(receipt){
+  const payload=JSON.stringify(receipt);
+  if(payload.length>24000) throw new Error("Receipt data is too large");
+  window.location.href="vmmpos://receipt?payload="+encodeURIComponent(payload);
+}
 $("copyTracking").onclick=async()=>{const link=$("trackingLink").value;if(!link)return;try{await navigator.clipboard.writeText(link);$("copyStatus").textContent="Tracking link copied. Paste it into a message to the customer.";}catch(e){$("trackingLink").focus();$("trackingLink").select();$("copyStatus").textContent="Select and copy the highlighted link (Ctrl+C).";}};
 function amountDue(){const sub=cart.reduce((a,x)=>a+Number(x.qty)*Number(x.unit),0);return sub+Math.round(sub*.14)}
 function updatePayment(){const cash=$("payment").value==="Cash",card=$("payment").value==="Card";$("cashPanel").hidden=!cash;$("cardPanel").hidden=!card;const tender=Math.round(Number($("tender").value)*100);$("changeDisplay").textContent="Change due: "+money(Math.max(0,tender-amountDue()))}
@@ -211,6 +233,37 @@ $("submit").onclick=async()=>{
   result.textContent=`TEST TRANSACTION SENT · #${id.slice(0,8).toUpperCase()} · ${money(total)} · ${method}${method==="Cash"?" · Change "+money(tender-total):""}. Firebase payment status: DUE (demo).`;
   $("trackingLink").value=new URL("track.html?token="+encodeURIComponent(token),location.href).href;
   $("trackingResult").hidden=false;
+  const customerReceipt={
+    receiptId:id,
+    storeName:"Bridgewater Pizza",
+    issuedAt:new Date().toISOString(),
+    paymentMethod:method,
+    taxLabel:"HST (14%)",
+    items:cart.map(item=>({
+      name:`${item.name} (${item.size})`,
+      quantity:Number(item.qty),
+      lineTotalCents:Number(item.qty)*Number(item.unit),
+      detail:item.choices.join(", ")
+    })),
+    subtotalCents:subtotal,
+    taxCents:tax,
+    totalCents:total,
+    cashReceivedCents:method==="Cash"?tender:null,
+    changeCents:method==="Cash"?tender-total:null
+  };
+  lastReceiptId=id;
+  lastReceiptPayload=JSON.stringify(customerReceipt);
+  try {
+    localStorage.setItem("vmmLastReceiptId",id);
+    localStorage.setItem("vmmLastReceiptPayload",lastReceiptPayload);
+  } catch (_) {}
+  reprintButton.hidden=false;
+  try {
+    vmmPrintCustomerReceipt(customerReceipt);
+    result.textContent+=" · Opening customer receipt printer…";
+  } catch(printHandoffError) {
+    result.textContent+=" · Order saved; receipt handoff failed: "+printHandoffError.message;
+  }
   cart.length=0;$("custName").value="";$("custPhone").value="";$("notes").value="";$("tender").value="";$("cardConfirmed").checked=false;$("deliveryAddress").value="";$("deliveryUnit").value="";render();
  }catch(err){console.error(err);result.textContent="TEST ORDER NOT SENT: "+(err.code||err.message||String(err))+". Cart preserved. If this says permission-denied, the POS sign-in or Firebase rules must be checked."}
  finally{btn.disabled=false}
